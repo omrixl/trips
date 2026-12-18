@@ -21,6 +21,8 @@ Give the agent three things: who travels, where, and when. It interviews in shor
 | Also control a browser signed in as the user | Make bookings, after approval for each one |
 | None of these | Interview only. Say plainly that you cannot verify places, and hand over |
 
+5. The profile is kept current: when the user tells you a lasting preference, save it as `skill/planning.md` section 10 says.
+
 If you cannot do a stage, finish yours, give the user the files (`trip.json`, open questions) and say which kind of agent should continue.
 
 ## 2. Rules that override everything else
