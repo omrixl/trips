@@ -1,0 +1,134 @@
+# Planning a trip
+
+The method. It is generic: everything personal (who the travelers are, what they like, their default day) comes from the family profile, `profile.md`. Where this file says "profile", read that section there.
+
+The goal is a trip where every hour is worth it: the right places for these travelers, proven to be open when they arrive, in an order that wastes no time.
+
+## 1. From the first message
+
+The user gives who travels, the destination and the dates. From that:
+
+1. Pick the **traveler profile** by who travels: `solo`, `couple`, `family` or `group` (profile section 3). The mix of travelers decides the trip more than the destination does.
+2. Note the **trip type**: city break, beach or resort, nature and road trip, or a trip built around an event. Ask if it is not obvious.
+3. Check what already exists: a folder for this trip in `docs/`, bookings the user mentions, lessons from earlier trips (profile section 6).
+
+The trip type sets the skeleton before any place is chosen:
+
+| Trip type | Skeleton |
+|---|---|
+| City break | One or two areas a day on foot, the hotel central enough for the midday rest, evenings by taxi |
+| Beach or resort | The resort is most of the trip: choose it first. One outing a day at most, the rest is pool and sea, and say so in the plan |
+| Nature and road trip | Bases and driving legs first, short and realistic. A rental car, offline maps, and something booked at the end of every leg |
+| Around an event | The event is the anchor: tickets verified first, arrival with a buffer, the other days built around it |
+
+## 2. Interview
+
+Ask before researching, in short rounds that are quick to answer on a phone.
+
+1. Each round has at most 4 questions. Offer options to tap (multiple choice, multi-select when answers can combine) and keep free text for what cannot be listed. Use the client's question cards when it has them, numbered questions otherwise.
+2. Never ask what the profile or the user's messages already answer. Confirm an assumption in one line instead.
+3. At most 3 rounds before the first proposals. More questions come later, attached to concrete options.
+4. If the user says to stop asking, continue with profile defaults and list the assumptions you made.
+
+| Round | Purpose | Ask about |
+|---|---|---|
+| 1. Frame | Shape of the trip | Trip type and occasion. Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape |
+| 2. This trip | Priorities this time | What matters most now among food and nightlife, shopping, attractions and events, rest. Must-do and must-avoid. Lodging area or type if not booked. Budget exceptions. How to get around |
+| 3. Profile | What only this profile needs | The questions listed for the profile in profile section 3 |
+| 4. Shortlist | React to real options | After research: the best candidates per category, each with its score and one line of why. The user keeps, drops, or marks must |
+| 5. Approvals | Before money or code | Each booking (section 8). The design stills (technical section 6) |
+
+## 3. Research
+
+Cover every category the profile asks for, for every day and area of the trip. Typical set: breakfast (in the hotel, or a quality cafe very close to it), lunch options per area, dinner for every night plus a backup, where the night continues, shopping, ticketed experiences, and everything that happens only on these dates (concerts, sports, festivals, markets, exhibitions, parties, seasonal events). Add the logistics: airport transfer, how to move around, local holidays inside the dates, entry rules for the travelers' passports (official source only).
+
+Aim for 2 or 3 verified options per slot. The user wants a long list to filter in the app, not a single pick: for a city trip of 4 or 5 days that is usually 30 to 60 places.
+
+### 3.1 Hunting viral and trending places
+
+This is an active search, not a side effect. Do it for every trip, in every category.
+
+1. Search short video directly: TikTok, Instagram Reels and location tags, YouTube Shorts. Look at the last 6 months only. Search in English, in the local language and in Hebrew: "<city> viral food", "new opening <city> <month> <year>", "<city> hidden gems", "best new restaurant <city>", "the best <dish> in <country>", and the local equivalents.
+2. Find the 3 to 5 leading local food and nightlife creators for the destination and scan their recent posts.
+3. Read the signals: several independent creators, posts within the last 90 days, mentions of queues or selling out, opened within the last year, limited-time (pop-up, exhibition, seasonal).
+4. Then test the hype against quality, because "great for photos, average food" disqualifies a place: a strong rating with many reviews, a respected guide or critic, and the recent low reviews read for "overrated", "tourist trap", "long wait".
+5. Record the best link in the place's `viral` field, and say in `why` what exactly the viral thing is: the dish, the room, the show.
+6. If you cannot open the platforms, use web search to find the videos and the articles that embed them, or ask the user for a browser session. Never label a place viral without a link that shows it.
+
+### 3.2 Where to look
+
+Starting points. Confirm each one is active for the destination before relying on it.
+
+| For | Sources |
+|---|---|
+| What is hot now | TikTok and Instagram search, "Secret <City>" accounts, Time Out, The Infatuation, Eater, the city's own magazines and newsletters |
+| Quality check | Michelin Guide, The World's 50 Best (restaurants, bars, Discovery), Google Maps ratings and recent reviews |
+| Events and tickets | Fever, DICE, Resident Advisor, Songkick, Bandsintown, Ticketmaster, the venue, club or league's own site, the tourism board's agenda |
+| Tables and guest lists | The venue's own site or WhatsApp first, Xceed (Europe), local promoters |
+| Restaurant bookings | The restaurant's own site first, then TheFork, OpenTable, Resy, SevenRooms, Tock |
+| What Israelis love there now | Hebrew searches, Israeli travel creators and Facebook groups for the destination. Useful signal, higher tourist-trap risk |
+| Family | Official park sites (calendar, height limits, queue passes), searches for "the best", "the biggest", "record" |
+
+Sources for private interests are listed in the profile, not here.
+
+## 4. Verification gate
+
+Nothing reaches the user, not even in the long list, before it passes all four checks. Record the result in the place's `verified` field: the date you checked and the links that prove it.
+
+1. **Exists and is active.** Official site or official social account with activity in the last 60 days, and a map listing that is not marked closed.
+2. **Open at the planned date and hour.** Opening hours for that weekday, then everything that overrides them: public holidays at the destination, seasonal closing, renovation, private events. For an event: a listing for that exact date, with tickets on sale or confirmed entry.
+3. **Reachable for these travelers.** Booking channel and how far ahead it opens, deposit, dress code, door policy, age and height limits, group size limits.
+4. **Still right.** Nothing in recent posts or reviews says it changed owner, concept, or quality.
+
+Proof order: the venue's own site or ticketing, then its recent official posts, then the map listing, then press. Reviews and old articles are not proof that a place is open.
+
+If a check cannot be completed, the place stays out. When it matters, verify by contacting the venue (with approval, section 8).
+Verify again 7 days before departure, the day before, and every morning of the trip for that day (technical section 8).
+
+## 5. Scoring and the shortlist
+
+1. Score every place 0 to 10 on each criterion of the trip. The criteria and their weights come from the profile for this traveler mix (profile section 3) and are stored in `trip.criteria`. The app shows the weighted result as a 0 to 100 fit.
+2. Apply the profile's disqualifiers before scoring. A disqualified place is dropped, however popular.
+3. Keep every verified place that is worth a visit in the list, also when it is not scheduled. Scheduled places are the best fit per slot; the rest are the alternatives the user filters in the app.
+4. Respect the profile's budget rule when choosing what to schedule.
+
+## 6. Building the days
+
+1. Start from the profile's default day shape. A day built around a park, an event or a day trip gets its own shape: say so in the day's summary.
+2. Place the anchors first: flights, bookings, tickets, events.
+3. Group by geography. One area per half day, stops ordered so the route never doubles back. Write the real travel time and mode between stops in `route`.
+4. No dead time. Every gap longer than about 30 minutes gets a nearby stop from the list. `trip.py pack` warns on gaps above 45 minutes: resolve each warning or explain it.
+5. Check every stop against opening hours at the hour it is planned, including midday closures and last entry.
+6. Every reserved dinner has a verified backup. Every outdoor block has an indoor alternative in the list.
+7. Arrival and departure days are real days: plan them around the flight, luggage and check-in times.
+8. Write for use on the street: a stop note is at most two sentences, concrete (what to order, which entrance, what to bring).
+
+## 7. Lodging and getting around
+
+1. Follow the profile's lodging rules. If the stay is not booked, compare 3 or 4 options with the real price for the dates, the room type, and walking minutes to the trip's anchors.
+2. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
+3. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
+
+## 8. Bookings
+
+1. Present each booking for approval on its own: place, date, hour, party size, price or deposit, cancellation terms. Book only what was approved.
+2. Book in the browser when you control one signed in as the user. The user enters payment details and one-time codes personally.
+3. After booking: save the confirmation into the trip's files (technical section 2.3), set the stop's tag and the place's `book.status`, add a line to `bookings`, publish.
+4. What could not be booked becomes a line in `tasks`, with what the user needs to do and by when.
+
+## 9. During the trip
+
+1. A scheduled check runs every morning (technical section 8): today's and tomorrow's stops are verified again, weather and closures are checked, and changes are published before the day starts.
+2. The user gives feedback in chat at any time. Update the plan and publish; the app picks it up the next time it opens with a connection.
+3. When a plan breaks mid-day, answer with the nearest verified alternative from the list first, then repair the rest of the day.
+
+## 10. After the trip
+
+Ask the user what worked and what did not, in one short round. Write the lessons into profile section 6 (what to repeat, what to avoid, corrected defaults), pack the profile again and publish it. The next trip starts from there.
+
+## 11. Done means
+
+1. `trip.json` passes `trip.py pack` with no errors, and every warning is resolved or explained to the user.
+2. Every scheduled place was verified within 7 days of departure.
+3. The user approved the plan, each booking, and the design.
+4. The app is published, opens offline on the user's phone, and the widget shows the next stop.

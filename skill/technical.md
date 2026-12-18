@@ -1,0 +1,183 @@
+# How the system works
+
+Read this before building, publishing or changing a trip app.
+
+## 1. The system in one view
+
+| Thing | Where it lives | Notes |
+|---|---|---|
+| The skill (knowledge base) | `README.md`, `skill/*.md` in this repo | Plain Markdown, readable by any agent |
+| The family profile | `skill/profile.enc` | Encrypted. Plain copy only in `work/profile/` |
+| A trip's plan and private files | `docs/<slug>/data.enc` | One encrypted file: `trip.json` + photos + booking documents. It is the single source of truth for the trip |
+| A trip's app | `docs/<slug>/` | Plain HTML, CSS and JavaScript. No framework, no build step, no server |
+| Hosting | GitHub Pages, branch `main`, folder `/docs` | App address: `https://<owner>.github.io/trips/<slug>/#k=<code>` |
+| Working copies | `work/<slug>/` | Git-ignored. Plain data exists only here while you work |
+| The widget | The user's Claude app | Built per trip from a prompt you write (section 7) |
+
+To change anything in a trip: unpack `data.enc` with the trip code, edit, pack, commit, push. There is no other copy to keep in sync.
+
+## 2. Trip data
+
+`template/trip.example.json` is the schema by example. Copy its shape exactly.
+
+### 2.1 Fields
+
+| Key | Content |
+|---|---|
+| `trip` | `title`, `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight) |
+| `stays[]` | `name`, `dates`, `address`, `coords`, `url`, `note`, `photo` |
+| `days[]` | `date` (ISO), `short` (weekday letter), `title`, `summary`, `stops[]` |
+| `days[].stops[]` | `t` and `end` (HH:MM, 24h), `place` (id in `places`) or `title` for a stop with no place, `tag`, `route` (mode and minutes from the previous stop), `note` |
+| `places{id}` | `name` (original script), `kind`, `area`, `address`, `coords`, `why` (one sentence: why for these travelers), `price`, `hours`, `kids`, `photo`, `viral` (link), `score` (label → 0..10), `book` (`status`, `url`), `links` ([label, url] pairs), `verified` (`on` ISO date, `src` list of proof links), `maps` (exact map query, only when name + address is ambiguous) |
+| `bookings[]` | `what`, `when`, `ref`, `doc` (file path inside the pack) |
+| `tasks[]` | `id`, `text`: what the user still has to close |
+| `sources[]` | [label, url] pairs for transport and dates |
+
+`places` holds the whole verified list, scheduled or not. A stop points to a place by id. Times after midnight belong to the day the evening started on (a 01:00 club stop is listed under the previous day).
+
+### 2.2 Vocabulary
+
+Shown to the user as is, so keep it consistent.
+`kind`: מסעדה, קפה, בר, מועדון, קניות, אטרקציה, מופע, ספורט, ספא, אירוע.
+`tag` and `book.status`: מאושר, צריך להזמין, כרטיסים, רשימת אורחים, גמיש, גיבוי.
+
+### 2.3 Files in the pack
+
+Put files next to `trip.json` in `work/<slug>/` and refer to them by relative path.
+1. `photos/…`: one per place, at most 1600 px wide and about 300 KB. A place's `photo` may instead be an `https` address; the app saves it on first open. Use only photos you may use, and keep the credit in `links`.
+2. `docs/…`: flight tickets, hotel and restaurant confirmations, entry tickets. Save them as PNG or JPG images (one per page). A PDF may fail to open offline inside a Home Screen app.
+
+### 2.4 What `pack` enforces
+
+Errors (pack stops): a stop without a valid time, a stop pointing to an unknown place, any place without `verified.on` and `verified.src`.
+Warnings (resolve or explain): idle gaps above 45 minutes, verification older than 7 days before departure, a place without `coords`.
+
+## 3. Privacy and codes
+
+1. The repo and the site are public. Only encrypted files, the app code and this skill are committed. Before every commit, check that nothing from `work/` and no code is staged.
+2. Encryption: AES-256-GCM, key derived from the code with PBKDF2-SHA256 (250,000 rounds). The same format in `tools/trip.py` and `template/core.js`.
+3. Every trip has its own code, created by `trip.py new`. Give it to the user at once as a full link. It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
+4. The profile has its own code, known to the user only. Never put profile content in a trip's files beyond what the plan itself shows.
+5. Slugs, folder names and commit messages are public: destination and month only (`lisbon-2027-03`). No names, no trip character.
+
+## 4. The app
+
+### 4.1 Files in `docs/<slug>/`
+
+| File | Role | Per trip |
+|---|---|---|
+| `core.js` | Engine: unlock, decrypt, offline, trip clock, helpers. No UI | Do not edit. A fix goes into `template/core.js` and is copied to trips |
+| `sw.js` | Offline cache. Its first line is rewritten by `pack` | Do not edit by hand |
+| `app.js`, `style.css` | The whole UI and look | Rewritten for every trip (section 6) |
+| `index.html`, `manifest.webmanifest`, `icons/`, `fonts/` | Shell, name, colors, icon set, self-hosted fonts | Adjusted for every trip |
+| `data.enc` | The plan | Written by `pack` |
+
+### 4.2 Engine contract
+
+`app.js` defines `window.UI = { lock(msg, submit), start(), refresh() }`. The engine calls `lock` when a code is needed, `start` after the plan is loaded (also when the user returns after 10 minutes: jump to now), `refresh` when only the display should update.
+
+| `T.` | Gives |
+|---|---|
+| `data` | The trip JSON |
+| `live()` | `{ date, min, phase, day, cur, next }`: destination clock, `before` / `during` / `after`, today's day, index of the stop happening now and of the next one (-1 when none). The trip day ends at 05:00 |
+| `h(text)` | Escaped HTML with every Latin or numeric run isolated left to right. Use it for all data text |
+| `blob(path)` | Address of a packed file or remote photo |
+| `goUrl(place)`, `mapUrl(place)` | Google Maps directions from the phone's position, and the place page |
+| `score(place)` | 0 to 100 fit from `score` and `trip.criteria` |
+| `plot(points)` | Positions in 0..100 for the offline route map |
+| `weather(date)` | `{ min, max, rain }` or null |
+| `store`, `updated`, `esc`, `safeUrl`, `toMin` | Per-app storage, "a newer plan was loaded" flag, helpers |
+
+### 4.3 What every trip app must do
+
+1. Lock screen that accepts the code; with the code in the link it opens directly.
+2. Open on today, scrolled to the stop happening now, with now and next marked. Before the trip: the first day and a countdown. After: the last day.
+3. Daily plan by hours and areas, with travel between stops.
+4. Route map of the day (4.4) and, for every place, one tap to navigation and one to its map page.
+5. The long list of places with filters by kind, sorted by fit, showing which are scheduled.
+6. Bookings with their documents, the stays, and the open tasks.
+7. Visible state: offline ("everything is saved"), and "updated" when a newer plan arrived.
+8. Phone first: 390 px wide, safe-area padding, touch targets of 44 px, one-hand reach for navigation.
+
+### 4.4 Offline
+
+1. After one open with a connection, everything works with none: app files, plan, packed photos and documents (service worker, list generated by `pack`).
+2. The address keeps the code (`#k=`), and "Add to Home Screen" saves the address as it is. Do not add `start_url` to the manifest.
+3. The route map is drawn by the app from coordinates, so it needs no connection. Real map tiles are not stored: OpenStreetMap's tile policy forbids saving its tiles for offline use. For street-level navigation offline, add a task for the user to download the destination's offline area in the Google Maps app before the trip.
+4. Weather shows the last saved forecast.
+
+### 4.5 Text rules (Hebrew)
+
+1. All user-facing text in Hebrew. Place, street and brand names stay in their original script.
+2. Never attach a Hebrew prefix letter to a Latin word. Write "במסעדת Bestial", "ובאזור Chamberí", not "ב־Bestial".
+3. No em dashes. No comma before "ו" or "או" in a list.
+4. Hours as 24h HH:MM, ranges with an en dash and no spaces (21:00–23:15). Prices with the local currency sign.
+5. Test the screen: mixed Hebrew and Latin lines, times, prices and addresses must read in the right order. If one does not, the text skipped `T.h()`.
+
+## 5. Commands
+
+```
+python3 tools/trip.py new <slug>                                    # docs/<slug>/ from template/, prints the trip code and link
+mkdir -p work/<slug>                                                # write trip.json, photos/, docs/ here
+python3 tools/trip.py pack work/<slug> <code> docs/<slug>/data.enc  # check, encrypt, refresh sw.js
+python3 tools/trip.py unpack docs/<slug>/data.enc <code> work/<slug># to change an existing trip
+git add docs/<slug> && git commit -m "<slug>: update" && git push   # publish; usually live within a few minutes
+```
+
+Needs Python 3 with `cryptography`. Test before pushing: `python3 -m http.server --directory docs`, open `http://localhost:8000/<slug>/#k=<code>&at=2027-03-05T21:30` (the `at` part sets the clock), at phone width, then again with the network off.
+
+One-time repo setup by the owner: create the public repo, then Settings → Pages → Deploy from branch `main`, folder `/docs`.
+
+## 6. Design
+
+Every trip gets its own design. The starter in `template/` is a wireframe and is never shipped as is.
+
+Claude: load the `frontend-design` and `cook` skills when they are available and follow them; this section is the summary for agents without them. A worked example of the loop is in the `cook/` folder of github.com/omrixl/milim.
+
+1. **Brief.** One page in `work/<slug>/`: the feeling of this trip (destination, season, who travels, the trip's character), 2 or 3 visual references, a direction with a name, palette, typography, and one signature element where the trip's own data becomes the visual (the day's route, the countdown, the night).
+2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a layout pattern from the last three trips.
+3. **Shots.** Static mockups at 390×844 with the trip's real data: today, places, bookings, lock screen. Plus the widget's look.
+4. **Critique rounds.** Render the stills, score them on layout and spacing, light and depth, color, typography and components, detail, interaction. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
+5. **Gate.** Send the stills to the user. Write UI code only after approval.
+6. **Build.** Rewrite `app.js` and `style.css`, keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
+7. **Verify.** Screenshot the real app with real data at phone width, online and offline, and compare with the approved stills.
+
+### 6.1 Design log
+
+One line per published trip: enough for the next agent to avoid a repeat. Nothing about the trip's content.
+
+| Slug | Direction | Palette | Fonts | Layout signature |
+|---|---|---|---|---|
+| madrid (in the milim repo) | Wine-dark evening | #2a0c16, gold #f2c14e, cream | Rubik | Photo hero, vertical timeline, bottom day tabs |
+
+## 7. The widget
+
+The Home Screen widget shows the next activity and its hour. It is made with Claude's widget feature in the Claude mobile app (beta as of December 2026; check the current requirements and limits before promising anything). A widget belongs to one Claude account and cannot be shared, so each traveler who wants it makes their own.
+
+1. Do not make the widget depend on reading `data.enc`: assume it cannot decrypt. Put the schedule inside the widget instead, so it needs no connection and uses no AI requests.
+2. Write `work/<slug>/widget.md`: a ready prompt that contains (a) the stops as lines of date, start, end, title, area, (b) the destination time zone, (c) the logic: before the trip show a countdown in days; during it show the stop happening now if there is one and the next stop with its hour, computed from the device clock; after the day's last stop show tomorrow's first; the day ends at 05:00, (d) the look: the trip's palette, font feel and signature element from the approved design.
+3. If you are Claude in the mobile app, build the widget from that prompt. Otherwise give the prompt to the user to paste into a new typed chat in the Claude app.
+4. When the plan changes, write the prompt again and tell the user to ask for the update in the chat where the widget was made.
+
+## 8. The daily check
+
+Create scheduled runs with whatever scheduler your platform has: one 7 days before departure, one the day before, and one every morning of the trip at 07:30 destination time. Each run is a fresh session, so the prompt must stand alone:
+
+```
+Daily check for trip <slug>. Read https://github.com/omrixl/trips (README.md, then skill/technical.md section 8).
+Trip code: <code>. Profile code: <code>.
+1. Unpack the trip. Verify again every stop of today and tomorrow (skill/planning.md section 4):
+   open at the planned hour, bookings still standing, weather, strikes, closures, road or transit disruptions.
+2. Look for something new worth adding today near the route: an opening, an event, a viral place.
+3. If the plan must change, change it by the planning rules, pack, commit, push. If not, change nothing.
+4. Tell the user in Hebrew, in at most three lines: what changed, what to know today, what needs approval.
+Never book, cancel or pay in this run.
+```
+
+On the first two runs verify every scheduled place of the whole trip. An agent that cannot push reports the needed changes to the user instead. Delete the scheduled runs when the trip ends.
+
+## 9. When the skill itself changes
+
+1. Lessons about the travelers go into the profile (planning section 10). Lessons about the method go into `planning.md`. Fixes to the engine go into `template/` and `tools/`.
+2. Keep it short. Replace a rule that proved wrong instead of adding an exception next to it.
+3. Do not edit a trip's `core.js` or `sw.js` in place.
