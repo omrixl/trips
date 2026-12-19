@@ -4,7 +4,7 @@
 'use strict';
 const $ = document.getElementById('app'), { h, esc } = T;
 const a = (label, url, cls = '') => url ? `<a class="${cls}" href="${esc(T.safeUrl(url))}" target="_blank" rel="noopener">${h(label)}</a>` : '';
-let D, tab = 'today', view, kind = '', hv = {}, hi = 0;
+let D, tab = 'today', view, kind = '', hv = {}, hi = 0, pickF = 'all';
 
 /* ---- the lattice: mashrabiya over a warm glow, masked so the light falls from the top ---- */
 let uid = 0;
@@ -143,17 +143,39 @@ function infoView() {
     ${(D.sources || []).filter(l => l[1]).length ? `<h3>מקורות</h3><p class="links sec">${D.sources.filter(l => l[1]).map(l => a(l[0], l[1])).join('')}</p>` : ''}`;
 }
 
+/* ---- pick: the places to decide on together ---- */
+const VOTE = [['yes', 'רוצים'], ['maybe', 'אולי'], ['no', 'לא']];
+function pickView() {
+  const votes = T.store.get('votes', {}), when = {};
+  D.days.forEach(d => d.stops.forEach(s => s.place && (when[s.place] = d.title)));
+  const all = Object.entries(D.places || {}), f = pickF;
+  const n = w => all.filter(([id]) => (votes[id] || '') === w).length;
+  const rows = all.filter(([id]) => f === 'all' || (f === 'open' ? !votes[id] : votes[id] === f))
+    .sort((x, y) => (y[1].google?.count || 0) - (x[1].google?.count || 0));
+  const fb = (v, l) => `<button data-pf="${v}" aria-pressed="${v === f}">${h(l)}</button>`;
+  return `<header class="title">${status()}<h1>מה נכנס לטיול</h1><p>${all.length} מקומות לבחירה, מהכי הרבה ביקורות בגוגל. הסימון נשמר בטלפון הזה.</p></header>${frieze()}
+    <div class="filt">${fb('all', 'הכול')}${fb('open', 'לא הוחלט ' + n(''))}${fb('yes', 'רוצים ' + n('yes'))}${fb('maybe', 'אולי ' + n('maybe'))}${fb('no', 'לא ' + n('no'))}</div>
+    <div class="plist">${rows.map(([id, p]) => { const g = p.google || {}, v = votes[id] || '';
+      return `<article class="pick glass"><div class="ph"><b>${h(p.name)}</b><small>${h([p.kind, p.area].filter(Boolean).join(' · '))}</small></div>
+        ${g.count ? `<p class="g"><span class="star">★ ${h(g.rating)}</span> ${Number(g.count).toLocaleString('en-US')} ביקורות בגוגל${g.of ? ` · של ${h(g.of)}` : ''}</p>` : ''}
+        ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>
+        <p class="meta">${h(when[id] ? 'בתוכנית: ' + when[id] : 'עוד לא בתוכנית')}</p>
+        <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a('לרילז', p.viral) : '<span class="nolink">אין עדיין רילז</span>'}</p>
+        <div class="vote" role="group" aria-label="ההחלטה שלנו">${VOTE.map(([w, l]) => `<button data-vote="${esc(id)}:${w}" aria-pressed="${v === w}">${l}</button>`).join('')}</div></article>`; }).join('')}</div>`;
+}
+
 const status = () => [navigator.onLine ? '' : '<span class="chip">בלי אינטרנט, הכול שמור</span>', T.updated ? '<span class="chip hot">עודכן</span>' : ''].join('');
 const ICON = {
   today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2M2 19h20"/></svg>',
   hotel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 15v6"/></svg>',
   places: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/></svg>',
+  pick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 0 4v5h18v-5a2 2 0 0 0 0-4V5H3z"/><path d="M9 5v14" stroke-dasharray="2 2"/></svg>'
 };
 function draw(anim) {
-  const T2 = { today: todayView, hotel: hotelView, places: placesView, info: infoView }[tab] || todayView;
+  const T2 = { today: todayView, hotel: hotelView, places: placesView, pick: pickView, info: infoView }[tab] || todayView;
   const nb = (v, l) => `<button data-tab="${v}" aria-current="${v === tab}">${ICON[v]}<span>${l}</span></button>`;
-  $.innerHTML = `<main>${T2()}</main><nav aria-label="ניווט">${nb('today', 'היום')}${nb('hotel', 'מלון')}${nb('places', 'מקומות')}${nb('info', 'הזמנות')}</nav>`;
+  $.innerHTML = `<main>${T2()}</main><nav aria-label="ניווט">${nb('today', 'היום')}${nb('hotel', 'מלון')}${nb('places', 'מקומות')}${nb('pick', 'בחירה')}${nb('info', 'הזמנות')}</nav>`;
   if (!anim) $.querySelectorAll('.rise').forEach(e => e.classList.remove('rise'));
   const rail = document.getElementById('rail');
   if (rail) { const c = rail.children[hi]; if (c) rail.scrollLeft = c.offsetLeft - rail.offsetLeft - 20 * (getComputedStyle(rail).direction === 'rtl' ? -1 : 1);
@@ -163,11 +185,13 @@ function draw(anim) {
 }
 
 $.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab]'), d = e.target.closest('[data-day]'), k = e.target.closest('[data-kind]'), v = e.target.closest('[data-hv]');
+  const t = e.target.closest('[data-tab]'), d = e.target.closest('[data-day]'), k = e.target.closest('[data-kind]'), v = e.target.closest('[data-hv]'), pf = e.target.closest('[data-pf]'), vo = e.target.closest('[data-vote]');
   if (t) { tab = t.dataset.tab; draw(true); scrollTo(0, 0); }
   else if (d) { view = d.dataset.day; draw(true); }
   else if (k) { kind = k.dataset.kind; draw(); }
   else if (v) { const [id, w] = v.dataset.hv.split(':'); hv[id] = w; draw(); }
+  else if (pf) { pickF = pf.dataset.pf; draw(); }
+  else if (vo) { const [id, w] = vo.dataset.vote.split(':'), all = T.store.get('votes', {}); all[id] = all[id] === w ? '' : w; T.store.set('votes', all); draw(); }
 });
 $.addEventListener('change', e => { const id = e.target.dataset.task; if (id) T.store.set('tasks', { ...T.store.get('tasks', {}), [id]: e.target.checked }); });
 addEventListener('online', () => UI.refresh()); addEventListener('offline', () => UI.refresh());
