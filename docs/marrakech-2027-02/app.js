@@ -65,7 +65,7 @@ function card(p) {
 /* ---- today ---- */
 function sunCard(day, L) {
   const s = sun(day.date), live = L.day === day, n = L.min, f = Math.max(0, Math.min(1, (n - s.rise) / (s.set - s.rise)));
-  const x = 8 + f * 284, y = 48 - Math.sin(f * Math.PI) * 40;
+  const x = 292 - f * 284, y = 48 - Math.sin(f * Math.PI) * 40;
   let big, lbl;
   if (L.phase === 'before') { const left = Math.round((Date.parse(D.trip.from) - Date.parse(L.date)) / 864e5); big = `${left}`; lbl = left === 1 ? 'יום עד הנחיתה' : 'ימים עד הנחיתה'; }
   else if (live && n >= s.rise && n < s.set) { big = dur(s.set - n); lbl = 'עד השקיעה והאיפטאר'; }
@@ -74,7 +74,7 @@ function sunCard(day, L) {
   return `<div class="sun glass rise"><div class="row"><div><div class="lbl">${h(lbl)}</div><div class="big">${h(big)}</div></div>
     <div class="chips"><span class="chip">שקיעה ${h(hm(s.set))}</span></div></div>
     <svg viewBox="0 0 300 56" aria-hidden="true"><path d="M8 48 Q150 -32 292 48" fill="none" stroke="#FFFFFF2a" stroke-width="1.5" stroke-dasharray="3 4"/>
-    <line x1="0" y1="48" x2="300" y2="48" stroke="#FFFFFF1f"/>${live ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#E0714C" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#FFD08E"/>` : `<circle cx="292" cy="48" r="6" fill="#FFD08E"/>`}</svg>
+    <line x1="0" y1="48" x2="300" y2="48" stroke="#FFFFFF1f"/>${live ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#E0714C" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#FFD08E"/>` : `<circle cx="8" cy="48" r="6" fill="#FFD08E"/>`}</svg>
     <div class="ends"><span>זריחה ${h(hm(s.rise))}</span>${live ? `<span>עכשיו ${h(hm(n % 1440))}</span>` : ''}<span>שקיעה ${h(hm(s.set))}</span></div></div>`;
 }
 
@@ -106,8 +106,8 @@ function hotelView() {
       return `<article class="hotel"><div class="arch">${img ? `<img alt="${esc(v === 'room' ? 'החדר ב-' + o.name : o.name)}" src="${esc(img)}">` : ''}<div class="shade"></div>
         ${o.pick ? '<span class="chip hot pick">ההמלצה שלי</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.area)}</small></div></div>
         <div class="seg" role="group" aria-label="תמונה"><button data-hv="${esc(o.id)}:hotel" aria-pressed="${v === 'hotel'}">המלון</button><button data-hv="${esc(o.id)}:room" aria-pressed="${v === 'room'}">החדר</button></div>
-        <div class="stats"><div><b>${h(o.price)}</b><small>מחיר</small></div><div><b>${h(o.room)}</b><small>חדר</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
-        <p class="note">${[o.spa, o.score, o.cancel].filter(Boolean).map(h).join(' · ')}</p></article>`; }).join('')}</div>
+        <div class="stats"><div><b>${h(o.price)}</b><small>5 לילות</small></div><div><b>${h(o.room)}</b><small>גודל החדר</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
+        <p class="note">${[o.extra, o.spa, o.score, o.cancel].filter(Boolean).map(h).join(' · ')}</p></article>`; }).join('')}</div>
     <div class="dots" aria-hidden="true">${H.map((_, i) => `<i class="${i === hi ? 'on' : ''}"></i>`).join('')}</div>
     ${(D.stays || []).length ? `<h3>המלון שהוזמן</h3><ul class="rows">${D.stays.map(s => `<li class="glass"><span><b>${h(s.name)}</b><br><small>${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</small></span><span class="links">${a('ניווט', T.goUrl(s), 'go')}</span></li>`).join('')}</ul>` : ''}`;
 }
