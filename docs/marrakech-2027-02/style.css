@@ -176,3 +176,4 @@ nav button{min-width:58px}
 .vote button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--cream);font:inherit;font-weight:700;cursor:pointer}
 .vote button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:var(--bg2)}
 .filt button[data-pf]{white-space:nowrap}
+.pick .skip{font-size:13px;color:var(--saf);border-inline-start:3px solid var(--saf);padding-inline-start:8px}

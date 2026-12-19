@@ -150,13 +150,14 @@ function pickView() {
   D.days.forEach(d => d.stops.forEach(s => s.place && (when[s.place] = d.title)));
   const all = Object.entries(D.places || {}), f = pickF;
   const n = w => all.filter(([id]) => (votes[id] || '') === w).length;
-  const rows = all.filter(([id]) => f === 'all' || (f === 'open' ? !votes[id] : votes[id] === f))
+  const rows = all.filter(([id, p]) => f === 'all' || (f === 'skip' ? p.skip : f === 'open' ? !votes[id] : votes[id] === f))
     .sort((x, y) => (y[1].google?.count || 0) - (x[1].google?.count || 0));
   const fb = (v, l) => `<button data-pf="${v}" aria-pressed="${v === f}">${h(l)}</button>`;
   return `<header class="title">${status()}<h1>מה נכנס לטיול</h1><p>${all.length} מקומות לבחירה, מהכי הרבה ביקורות בגוגל. הסימון נשמר בטלפון הזה.</p></header>${frieze()}
-    <div class="filt">${fb('all', 'הכול')}${fb('open', 'לא הוחלט ' + n(''))}${fb('yes', 'רוצים ' + n('yes'))}${fb('maybe', 'אולי ' + n('maybe'))}${fb('no', 'לא ' + n('no'))}</div>
+    <div class="filt">${fb('all', 'הכול')}${fb('open', 'לא הוחלט ' + n(''))}${fb('yes', 'רוצים ' + n('yes'))}${fb('maybe', 'אולי ' + n('maybe'))}${fb('no', 'לא ' + n('no'))}${fb('skip', 'השארתי בחוץ ' + all.filter(([, p]) => p.skip).length)}</div>
     <div class="plist">${rows.map(([id, p]) => { const g = p.google || {}, v = votes[id] || '';
       return `<article class="pick glass"><div class="ph"><b>${h(p.name)}</b><small>${h([p.kind, p.area].filter(Boolean).join(' · '))}</small></div>
+        ${p.skip ? `<p class="skip">למה השארתי בחוץ: ${h(p.skip)}</p>` : ''}
         ${g.count ? `<p class="g"><span class="star">★ ${h(g.rating)}</span> ${Number(g.count).toLocaleString('en-US')} ביקורות בגוגל${g.of ? ` · של ${h(g.of)}` : ''}</p>` : ''}
         ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>
         <p class="meta">${h(when[id] ? 'בתוכנית: ' + when[id] : 'עוד לא בתוכנית')}</p>
