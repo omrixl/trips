@@ -149,6 +149,7 @@ One line per published trip: enough for the next agent to avoid a repeat. Nothin
 | Slug | Direction | Palette | Fonts | Layout signature |
 |---|---|---|---|---|
 | madrid (in the milim repo) | Wine-dark evening | #2a0c16, gold #f2c14e, cream | Rubik | Photo hero, vertical timeline, bottom day tabs |
+| marrakech-2027-02 | Mashrabiya at night | cedar #140C09, terracotta glow #E0714C, saffron #F5B860, cream | Heebo, Reem Kufi for Arabic | Lattice-lit hero, sun-path card, arch photo carousel, floating pill nav |
 
 ## 7. The widget
 

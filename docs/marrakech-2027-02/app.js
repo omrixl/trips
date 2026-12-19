@@ -1,75 +1,162 @@
-/* Starter UI: plain and working on purpose. Every trip replaces this file and style.css with its own design
-   (skill/technical.md, section 6) and keeps the features: lock, today and now, days, route map, places with filters,
-   bookings with their documents, open tasks. All data text goes through T.h(). */
+/* Marrakech, February 2027. Design: "mashrabiya at night" (approved stills in work/<slug>/brief.md).
+   Keeps every feature of skill 4.3: lock, today and now, days, route map, places with filters,
+   bookings with documents, stays, open tasks, offline and updated state. All data text goes through T.h(). */
 'use strict';
 const $ = document.getElementById('app'), { h, esc } = T;
 const a = (label, url, cls = '') => url ? `<a class="${cls}" href="${esc(T.safeUrl(url))}" target="_blank" rel="noopener">${h(label)}</a>` : '';
-let D, view, kind = '';
+let D, tab = 'today', view, kind = '', hv = {}, hi = 0;
+
+/* ---- the lattice: mashrabiya over a warm glow, masked so the light falls from the top ---- */
+let uid = 0;
+function lattice(h0 = 232) {
+  const id = 'l' + (++uid);
+  return `<svg class="lat" aria-hidden="true" preserveAspectRatio="xMidYMin slice" viewBox="0 0 390 ${h0}"><defs>
+<radialGradient id="${id}g" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#FFD08E" stop-opacity=".9"/><stop offset=".35" stop-color="#E0714C" stop-opacity=".75"/><stop offset="1" stop-color="#140C09" stop-opacity="0"/></radialGradient>
+<pattern id="${id}p" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#1C100C"/>
+<circle cx="15" cy="15" r="11.5" fill="none" stroke="#FFD08E" stroke-width="2.2" stroke-opacity=".16"/>
+<path d="M15 2 L28 15 L15 28 L2 15 Z" fill="none" stroke="#FFD08E" stroke-width="1.6" stroke-opacity=".12"/>
+<circle cx="15" cy="15" r="3.2" fill="#140C09"/><circle cx="0" cy="0" r="4" fill="#140C09"/><circle cx="30" cy="0" r="4" fill="#140C09"/><circle cx="0" cy="30" r="4" fill="#140C09"/><circle cx="30" cy="30" r="4" fill="#140C09"/></pattern>
+<radialGradient id="${id}f" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="${id}m"><rect width="390" height="${h0}" fill="url(#${id}f)"/></mask></defs>
+<rect width="390" height="${h0}" fill="#140C09"/><rect width="390" height="${h0}" fill="url(#${id}g)"/>
+<rect width="390" height="${h0}" fill="url(#${id}p)" mask="url(#${id}m)" opacity=".92"/>
+<rect y="${h0 - 70}" width="390" height="70" fill="url(#${id}b)"/><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140C09" stop-opacity="0"/><stop offset="1" stop-color="#140C09"/></linearGradient></svg>`;
+}
+const frieze = () => { const id = 'f' + (++uid); return `<div class="frieze" aria-hidden="true"><svg preserveAspectRatio="none"><defs><pattern id="${id}" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 C7 -2 7 16 14 7 C21 -2 21 16 28 7" fill="none" stroke="#C9894A" stroke-width="1.3"/><path d="M0 7 C7 16 7 -2 14 7 C21 16 21 -2 28 7" fill="none" stroke="#C9894A" stroke-width="1.3" opacity=".55"/><circle cx="14" cy="7" r="1.4" fill="#F5B860"/></pattern></defs><rect width="100%" height="14" fill="url(#${id})"/></svg></div>`; };
+const STAR = `<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#F5B860" stroke-width="2"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/></g><circle cx="20" cy="20" r="3.2" fill="#FFD08E"/></svg>`;
+
+/* ---- sun: sunrise and sunset at the trip's center, in the destination's clock (NOAA approximation) ---- */
+function sun(date) {
+  const [y, m, d] = date.split('-').map(Number), [lat, lon] = D.trip.center || [31.63, -7.99], r = Math.PI / 180;
+  const n = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5, g = 2 * Math.PI / 365 * (n - 1);
+  const eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+  const de = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(de)) - Math.tan(lat * r) * Math.tan(de)) / r;
+  const loc = utcMin => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: D.trip.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Date.UTC(y, m - 1, d) + utcMin * 6e4)).map(x => [x.type, x.value])); return +p.hour * 60 + +p.minute; };
+  return { rise: loc(720 - 4 * (lon + ha) - eq), set: loc(720 - 4 * (lon - ha) - eq) };
+}
+const hm = v => String(Math.floor(v / 60) % 24).padStart(2, '0') + ':' + String(Math.round(v % 60)).padStart(2, '0');
+const dur = v => v >= 60 ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : `${v} דק׳`;
 
 window.UI = {
   lock(msg, submit) {
-    $.innerHTML = `<form class="lock"><h1>${esc(document.title)}</h1><input name="code" placeholder="קוד" autocomplete="off" autocapitalize="off" spellcheck="false"><p>${esc(msg)}</p><button>פתיחה</button></form>`;
-    $.firstChild.onsubmit = e => { e.preventDefault(); submit(e.target.code.value); };
+    $.innerHTML = `<form class="lock">${lattice(844)}<div class="star">${STAR}</div><h1>מרקש</h1><div class="ar">مراكش</div>
+      <input name="code" placeholder="קוד" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="קוד"><button>פתיחה</button><p role="status">${esc(msg)}</p>
+      <small>עם הקישור המלא האפליקציה נפתחת לבד, וגם בלי אינטרנט.</small></form>`;
+    $.querySelector('form').onsubmit = e => { e.preventDefault(); submit(e.target.code.value); };
   },
-  start() {   // called on open and when coming back after a while: go to today
+  start() {   // on open and when coming back after a while: jump to now
     D = T.data; document.title = D.trip.title;
-    const L = T.live(); view = L.day ? L.date : L.phase === 'after' ? D.days.at(-1).date : D.days[0].date;
-    draw(); const el = document.querySelector('.now,.next'); if (el) el.scrollIntoView({ block: 'center' });
+    const L = T.live(); tab = 'today'; view = L.day ? L.date : L.phase === 'after' ? D.days.at(-1).date : D.days[0].date;
+    draw(true); const el = document.querySelector('.now,.next'); if (el) el.scrollIntoView({ block: 'center' });
   },
   refresh() { if (D) draw(); }
 };
 
-function card(p) {   // one place: used inside a stop and in the places list
+/* ---- one place: inside a stop and in the list ---- */
+function card(p) {
   const s = T.score(p), b = p.book || {};
   return `<div class="card">${p.photo ? `<img loading="lazy" alt="" src="${esc(T.blob(p.photo))}" onerror="this.remove()">` : ''}
-    <p>${h(p.why)}</p><p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
-    ${p.kids ? `<p class="meta">ילדים: ${h(p.kids)}</p>` : ''}
-    ${s == null ? '' : `<details><summary>התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
+    ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
+    ${s == null ? '' : `<details><summary class="meta">התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
     <p class="links">${a('ניווט', T.goUrl(p), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p></div>`;
 }
 
-function dayView(day) {
-  const L = T.live(), wx = T.weather(day.date), P = s => D.places[s.place] || {};
-  const pins = day.stops.filter(s => P(s).coords), xy = T.plot(pins.map(s => P(s).coords));
-  const state = i => L.day !== day ? '' : i === L.cur ? 'now' : i === L.next ? 'next' : i < (L.cur >= 0 ? L.cur : L.next >= 0 ? L.next : 1e9) ? 'past' : '';
-  return `<header><h2>${h(day.title)}</h2><p>${h(day.summary)}</p>${wx ? `<p class="meta">${h(`${wx.min}°–${wx.max}°`)} · גשם ${h(wx.rain + '%')}</p>` : ''}</header>
-    ${pins.length < 2 ? '' : `<svg class="map" viewBox="0 0 100 100" role="img" aria-label="מפת המסלול"><polyline points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/><text x="${p[0]}" y="${p[1] + 1.3}">${i + 1}</text>`).join('')}</svg>`}
-    <ol class="line">${day.stops.map((s, i) => {
+/* ---- today ---- */
+function sunCard(day, L) {
+  const s = sun(day.date), live = L.day === day, n = L.min, f = Math.max(0, Math.min(1, (n - s.rise) / (s.set - s.rise)));
+  const x = 8 + f * 284, y = 48 - Math.sin(f * Math.PI) * 40;
+  let big, lbl;
+  if (L.phase === 'before') { const left = Math.round((Date.parse(D.trip.from) - Date.parse(L.date)) / 864e5); big = `${left}`; lbl = left === 1 ? 'יום עד הנחיתה' : 'ימים עד הנחיתה'; }
+  else if (live && n >= s.rise && n < s.set) { big = dur(s.set - n); lbl = 'עד השקיעה והאיפטאר'; }
+  else if (live && n >= s.set) { big = hm(s.set); lbl = 'האיפטאר כבר היה, הערב פתוח'; }
+  else { big = hm(s.set); lbl = 'שקיעה ואיפטאר'; }
+  return `<div class="sun glass rise"><div class="row"><div><div class="lbl">${h(lbl)}</div><div class="big">${h(big)}</div></div>
+    <div class="chips"><span class="chip">שקיעה ${h(hm(s.set))}</span></div></div>
+    <svg viewBox="0 0 300 56" aria-hidden="true"><path d="M8 48 Q150 -32 292 48" fill="none" stroke="#FFFFFF2a" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <line x1="0" y1="48" x2="300" y2="48" stroke="#FFFFFF1f"/>${live ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#E0714C" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#FFD08E"/>` : `<circle cx="292" cy="48" r="6" fill="#FFD08E"/>`}</svg>
+    <div class="ends"><span>זריחה ${h(hm(s.rise))}</span>${live ? `<span>עכשיו ${h(hm(n % 1440))}</span>` : ''}<span>שקיעה ${h(hm(s.set))}</span></div></div>`;
+}
+
+function todayView() {
+  const L = T.live(), day = D.days.find(d => d.date === view) || D.days[0], idx = D.days.indexOf(day), wx = T.weather(day.date);
+  const P = s => D.places[s.place] || {}, pins = day.stops.filter(s => P(s).coords), xy = T.plot(pins.map(s => P(s).coords));
+  const bday = (D.notes && D.notes.defaults && /20\.2/.test(D.notes.defaults.birthday || '')) ? '2027-02-20' : '';
+  const state = i => L.day !== day ? (day.date < L.date ? 'past' : '') : i === L.cur ? 'now' : i === L.next ? 'next' : i < (L.cur >= 0 ? L.cur : L.next >= 0 ? L.next : 1e9) ? 'past' : '';
+  const chips = [L.phase === 'during' ? `רמדאן · יום ${D.days.indexOf(L.day) + 1} מתוך ${D.days.length}` : 'רמדאן', wx ? `${wx.min}°–${wx.max}°` : '', wx && wx.rain > 20 ? `גשם ${wx.rain}%` : ''].filter(Boolean);
+  return `<header class="hero">${lattice()}<div class="chips">${chips.map(c => `<span class="chip">${h(c)}</span>`).join('')}${status()}</div>
+      <h1>מרקש</h1><div class="ar">مراكش</div><p class="sub">${h(D.trip.dates)}</p></header>
+    ${frieze()}${sunCard(day, L)}
+    <div class="days" role="tablist">${D.days.map(d => `<button role="tab" data-day="${d.date}" aria-current="${d === day}"><b>${+d.date.slice(8)}</b><span>${h(d.short)}</span>${d.date === bday ? '<i title="יום הולדת"></i>' : ''}</button>`).join('')}</div>
+    <div class="dayhead rise"><h2>${h(day.title)}</h2>${day.summary ? `<p>${h(day.summary)}</p>` : ''}${day.date === bday ? '<p class="chips" style="margin-top:8px"><span class="chip hot">יום ההולדת של מאיה</span></p>' : ''}</div>
+    ${pins.length < 2 ? '' : `<svg class="map" viewBox="0 0 100 100" role="img" aria-label="מפת המסלול של היום"><polyline points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/><text x="${p[0]}" y="${p[1] + 1.3}">${i + 1}</text>`).join('')}</svg>`}
+    ${day.stops.length ? `<ol class="line">${day.stops.map((s, i) => {
       const p = P(s), st = state(i), n = pins.indexOf(s) + 1;
-      return `<li class="${st}"><details ${st === 'now' ? 'open' : ''}><summary><time>${h(s.t + (s.end ? '–' + s.end : ''))}</time>${n ? `<i class="pin">${n}</i>` : ''}
-        <b>${h(s.title || p.name)}</b>${st === 'now' ? ' <i class="tag">עכשיו</i>' : st === 'next' ? ' <i class="tag">הבא</i>' : ''}${s.tag ? ` <i class="tag">${h(s.tag)}</i>` : ''}
-        ${s.route ? `<small>${h(s.route)}</small>` : ''}</summary>${s.note ? `<p>${h(s.note)}</p>` : ''}${s.place ? card(p) : ''}</details></li>`;
-    }).join('')}</ol>`;
+      return `<li class="${st}"><time>${h(s.t)}${s.end ? `<small>${h(s.end)}</small>` : ''}</time><details class="stop" ${st === 'now' ? 'open' : ''}><summary>
+        <b>${n ? `<i class="pin">${n}</i>` : ''}${h(s.title || p.name)}${st === 'now' ? '<i class="tag">עכשיו</i>' : st === 'next' ? '<i class="tag">הבא</i>' : ''}${s.tag ? `<i class="tag">${h(s.tag)}</i>` : ''}</b>
+        ${s.route ? `<small>${h(s.route)}</small>` : ''}</summary>${s.note || s.place ? `<div class="body">${s.note ? `<p>${h(s.note)}</p>` : ''}${s.place ? card(p) : ''}</div>` : ''}</details></li>`;
+    }).join('')}</ol>` : `<p class="empty glass">${idx === 0 || idx === D.days.length - 1 ? '' : 'היום הזה עוד בבנייה. הוא ייכנס אחרי שהמקומות ייבדקו לשעות של הרמדאן.'}</p>`}`;
 }
 
-function placesView() {   // the long list: every verified option, filtered by kind, best fit first
+/* ---- hotels: arches with the hotel and the room ---- */
+function hotelView() {
+  const H = (D.hotels && D.hotels.options) || [];
+  return `<header class="title">${status()}<h1>איפה ישנים</h1><p>${h(D.hotels ? D.hotels.note : '')}</p></header>${frieze()}
+    <div class="rail" id="rail">${H.map(o => { const v = hv[o.id] || 'hotel', img = T.blob(v === 'room' ? o.roomPhoto : o.photo);
+      return `<article class="hotel"><div class="arch">${img ? `<img alt="${esc(v === 'room' ? 'החדר ב-' + o.name : o.name)}" src="${esc(img)}">` : ''}<div class="shade"></div>
+        ${o.pick ? '<span class="chip hot pick">ההמלצה שלי</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.area)}</small></div></div>
+        <div class="seg" role="group" aria-label="תמונה"><button data-hv="${esc(o.id)}:hotel" aria-pressed="${v === 'hotel'}">המלון</button><button data-hv="${esc(o.id)}:room" aria-pressed="${v === 'room'}">החדר</button></div>
+        <div class="stats"><div><b>${h(o.price)}</b><small>מחיר</small></div><div><b>${h(o.room)}</b><small>חדר</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
+        <p class="note">${[o.spa, o.score, o.cancel].filter(Boolean).map(h).join(' · ')}</p></article>`; }).join('')}</div>
+    <div class="dots" aria-hidden="true">${H.map((_, i) => `<i class="${i === hi ? 'on' : ''}"></i>`).join('')}</div>
+    ${(D.stays || []).length ? `<h3>המלון שהוזמן</h3><ul class="rows">${D.stays.map(s => `<li class="glass"><span><b>${h(s.name)}</b><br><small>${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</small></span><span class="links">${a('ניווט', T.goUrl(s), 'go')}</span></li>`).join('')}</ul>` : ''}`;
+}
+
+/* ---- places: the long list, best fit first ---- */
+function placesView() {
   const when = {}; D.days.forEach(d => d.stops.forEach(s => s.place && (when[s.place] = d.title)));
-  const all = Object.entries(D.places), kinds = [...new Set(all.map(([, p]) => p.kind))];
-  return `<header><h2>מקומות</h2><p class="chips">${['', ...kinds].map(k => `<button data-kind="${esc(k)}" aria-pressed="${k === kind}">${h(k || 'הכול')}</button>`).join('')}</p></header>
-    ${all.filter(([, p]) => !kind || p.kind === kind).sort((x, y) => (T.score(y[1]) || 0) - (T.score(x[1]) || 0))
-      .map(([id, p]) => `<details class="place"><summary><b>${h(p.name)}</b> <small>${h(when[id] || 'לא בתוכנית')}</small></summary>${card(p)}</details>`).join('')}`;
+  const all = Object.entries(D.places || {}), kinds = [...new Set(all.map(([, p]) => p.kind).filter(Boolean))];
+  return `<header class="title">${status()}<h1>מקומות</h1><p>${all.length ? `${all.length} מקומות שנבדקו, מהמתאים ביותר` : 'הרשימה בבנייה'}</p></header>${frieze()}
+    ${all.length ? `<div class="filt">${['', ...kinds].map(k => `<button data-kind="${esc(k)}" aria-pressed="${k === kind}">${h(k || 'הכול')}</button>`).join('')}</div>
+    <div class="plist">${all.filter(([, p]) => !kind || p.kind === kind).sort((x, y) => (T.score(y[1]) || 0) - (T.score(x[1]) || 0))
+      .map(([id, p]) => `<details class="place glass"><summary><span class="fit">${T.score(p) ?? '·'}</span><span><b>${h(p.name)}</b><br><small>${h(when[id] || 'לא בתוכנית')}</small></span></summary><div class="body">${card(p)}</div></details>`).join('')}</div>`
+    : `<p class="empty glass">כל מקום נכנס לכאן רק אחרי שבדקתי שהוא פתוח בשעה הזאת ברמדאן, ושהאוכל טוב ולא רק מצטלם טוב.</p>`}`;
 }
 
+/* ---- bookings, documents, tasks ---- */
 function infoView() {
   const done = T.store.get('tasks', {});
-  return `<header><h2>הזמנות ומסמכים</h2></header>
-    ${(D.stays || []).map(s => `<div class="card"><b>${h(s.name)}</b><p class="meta">${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</p><p class="links">${a('ניווט', T.goUrl(s), 'go')}${a('אתר', s.url)}</p></div>`).join('')}
-    <ul class="rows">${(D.bookings || []).map(b => `<li><span><b>${h(b.what)}</b> ${h(b.when)}${b.ref ? ' · ' + h(b.ref) : ''}</span>${a('מסמך', T.blob(b.doc))}</li>`).join('')}</ul>
-    <h2>נשאר לסגור</h2><ul class="rows">${(D.tasks || []).map(t => `<li><label><input type="checkbox" data-task="${esc(t.id)}" ${done[t.id] ? 'checked' : ''}> ${h(t.text)}</label></li>`).join('')}</ul>
-    <p class="links">${(D.sources || []).map(l => a(l[0], l[1])).join('')}</p>`;
+  return `<header class="title">${status()}<h1>הזמנות</h1><p>טיסות, מסמכים ומה שנשאר לסגור</p></header>${frieze()}
+    <h3>הזמנות ומסמכים</h3><ul class="rows">${(D.bookings || []).map(b => `<li class="glass"><span><b>${h(b.what)}</b><br><small>${h(b.when)}${b.ref ? ' · ' + h(b.ref) : ''}</small></span>${b.doc ? `<span class="links">${a('מסמך', T.blob(b.doc))}</span>` : ''}</li>`).join('')}</ul>
+    <h3>נשאר לסגור</h3><ul class="rows">${(D.tasks || []).map(t => `<li class="glass"><label><input type="checkbox" data-task="${esc(t.id)}" ${done[t.id] ? 'checked' : ''}> ${h(t.text)}</label></li>`).join('')}</ul>
+    ${(D.sources || []).filter(l => l[1]).length ? `<h3>מקורות</h3><p class="links sec">${D.sources.filter(l => l[1]).map(l => a(l[0], l[1])).join('')}</p>` : ''}`;
 }
 
-function draw() {
-  const day = D.days.find(d => d.date === view), tab = (v, top, sub) => `<button data-view="${v}" aria-current="${v === view}"><b>${h(top)}</b><span>${h(sub)}</span></button>`;
-  const L = T.live(), left = Math.round((Date.parse(D.trip.from) - Date.parse(L.date)) / 864e5);
-  $.innerHTML = `<div class="top"><h1>${h(D.trip.title)}</h1><p>${h(D.trip.dates)}${L.phase === 'before' ? ' · ' + h(`עוד ${left} ימים`) : ''}${navigator.onLine ? '' : ' · <i class="tag">בלי אינטרנט, הכול שמור</i>'}${T.updated ? ' · <i class="tag">עודכן</i>' : ''}</p></div>
-    <main>${day ? dayView(day) : view === 'places' ? placesView() : infoView()}</main>
-    <nav>${D.days.map(d => tab(d.date, d.date.slice(8), d.short)).join('')}${tab('places', '✦', 'מקומות')}${tab('info', '⋯', 'הזמנות')}</nav>`;
+const status = () => [navigator.onLine ? '' : '<span class="chip">בלי אינטרנט, הכול שמור</span>', T.updated ? '<span class="chip hot">עודכן</span>' : ''].join('');
+const ICON = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2M2 19h20"/></svg>',
+  hotel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M12 15v6"/></svg>',
+  places: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 0 4v5h18v-5a2 2 0 0 0 0-4V5H3z"/><path d="M9 5v14" stroke-dasharray="2 2"/></svg>'
+};
+function draw(anim) {
+  const T2 = { today: todayView, hotel: hotelView, places: placesView, info: infoView }[tab] || todayView;
+  const nb = (v, l) => `<button data-tab="${v}" aria-current="${v === tab}">${ICON[v]}<span>${l}</span></button>`;
+  $.innerHTML = `<main>${T2()}</main><nav aria-label="ניווט">${nb('today', 'היום')}${nb('hotel', 'מלון')}${nb('places', 'מקומות')}${nb('info', 'הזמנות')}</nav>`;
+  if (!anim) $.querySelectorAll('.rise').forEach(e => e.classList.remove('rise'));
+  const rail = document.getElementById('rail');
+  if (rail) { const c = rail.children[hi]; if (c) rail.scrollLeft = c.offsetLeft - rail.offsetLeft - 20 * (getComputedStyle(rail).direction === 'rtl' ? -1 : 1);
+    rail.addEventListener('scroll', () => { const r = rail.getBoundingClientRect(), mid = r.left + r.width / 2; let best = 0, bd = 1e9;
+      [...rail.children].forEach((c, i) => { const b = c.getBoundingClientRect(), dd = Math.abs(b.left + b.width / 2 - mid); if (dd < bd) { bd = dd; best = i; } });
+      if (best !== hi) { hi = best; document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === hi)); } }, { passive: true }); }
 }
 
 $.addEventListener('click', e => {
-  const v = e.target.closest('[data-view]'), k = e.target.closest('[data-kind]');
-  if (v) { view = v.dataset.view; draw(); scrollTo(0, 0); } else if (k) { kind = k.dataset.kind; draw(); }
+  const t = e.target.closest('[data-tab]'), d = e.target.closest('[data-day]'), k = e.target.closest('[data-kind]'), v = e.target.closest('[data-hv]');
+  if (t) { tab = t.dataset.tab; draw(true); scrollTo(0, 0); }
+  else if (d) { view = d.dataset.day; draw(true); }
+  else if (k) { kind = k.dataset.kind; draw(); }
+  else if (v) { const [id, w] = v.dataset.hv.split(':'); hv[id] = w; draw(); }
 });
 $.addEventListener('change', e => { const id = e.target.dataset.task; if (id) T.store.set('tasks', { ...T.store.get('tasks', {}), [id]: e.target.checked }); });
 addEventListener('online', () => UI.refresh()); addEventListener('offline', () => UI.refresh());
