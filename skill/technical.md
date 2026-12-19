@@ -103,10 +103,11 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 11. Getting there: every stop after the first says how to get to it from the previous stop (mode and minutes) with a one-tap directions link from that stop, not only from the phone's position.
 12. A working map at the top of each day: the day's stops on real map tiles when online, with one tap to open the whole day's route in Google Maps. The schematic map is only the offline fallback. Every scheduled place needs coordinates.
 13. Where to book: every place that takes bookings or tickets shows where (official site or booking platform) with a link, in the place card and in the bookings tab.
-14. Weather, not astronomy: one compact line per day for sunrise and sunset (or iftar, during Ramadan), and that day's weather. Far from the date show the climate average and label it as an average; once the date is in forecast range, show the forecast.
+14. Weather, not astronomy: one compact line per day for sunrise and sunset, and that day's weather. Far from the date show the climate average and label it as an average; once the date is in forecast range, show the forecast.
 15. Decide in place: wherever a place appears in a list (places, choice), it can be marked in or out of the plan, in one tap.
 16. One display currency for the whole app, taken from the profile. Convert every price into it, refresh the conversion when the plan is republished, and never show the rate or the source currency.
-17. Professional voice: no names of the travellers, no "X asked for", no personal event labels (birthdays, anniversaries) in the app's text. The app describes places and plans, not the people.
+17. Local religion and customs are context, not the travellers' practice. Never assume the travellers observe a local fast, holiday or rite, or frame their meals or days around it. A holiday such as Ramadan matters only for opening hours, alcohol, nightlife and crowds.
+18. Professional voice: no names of the travellers, no "X asked for", no personal event labels (birthdays, anniversaries) in the app's text. The app describes places and plans, not the people.
 
 ### 4.4 Offline
 

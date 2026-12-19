@@ -68,15 +68,15 @@ function card(p, id) {
     ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
     ${bookLine(p)}
     ${s == null ? '' : `<details><summary class="meta">התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
-    <p class="links">${a('ניווט', T.goUrl(p), 'go')}${a('במפה', T.mapUrl(p))}${a('להזמנה', b.url)}${p.viral ? a('לרילז', p.viral) : ''}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p>
+    <p class="links">${a('ניווט', T.goUrl(p), 'go')}${a('במפה', T.mapUrl(p))}${a('להזמנה', b.url)}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : ''}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p>
     ${id ? voteRow(id) : ''}</div>`;
 }
 
 /* ---- today ---- */
 function wxLine(day, L) {   // one line: sun times and the day's weather, the forecast once it is in range, else the month's average
   const s = sun(day.date), wx = T.weather(day.date), c = D.trip.climate, live = L.day === day, n = L.min;
-  const parts = [`זריחה ${hm(s.rise)}`, `שקיעה ואיפטאר ${hm(s.set)}`];
-  if (live && n >= s.rise && n < s.set) parts.push(`עוד ${dur(s.set - n)} לאיפטאר`);
+  const parts = [`זריחה ${hm(s.rise)}`, `שקיעה ${hm(s.set)}`];
+  if (live && n >= s.rise && n < s.set) parts.push(`עוד ${dur(s.set - n)} לשקיעה`);
   const t = (lo, hi) => `<bdi dir="ltr">${lo}°–${hi}°</bdi>`;
   const w = wx ? `${t(wx.min, wx.max)}${wx.rain > 20 ? ` · גשם ${wx.rain}%` : ''} · תחזית` : c ? `${t(c.min, c.max)} · ${h(c.label)}` : '';
   return `<div class="wx glass"><span>${h(parts.join(' · '))}</span>${w ? `<b>${w}</b>` : ''}</div>`;
@@ -187,7 +187,7 @@ function pickView() {
         ${g.count ? `<p class="g"><span class="star">★ ${h(g.rating)}</span> ${Number(g.count).toLocaleString('en-US')} ביקורות בגוגל${g.of ? ` · של ${h(g.of)}` : ''}</p>` : ''}
         ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>${bookLine(p)}
         <p class="meta">${h(when[id] ? 'בתוכנית: ' + when[id] : 'עוד לא בתוכנית')}</p>
-        <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a('לרילז', p.viral) : '<span class="nolink">אין עדיין רילז</span>'}${a('להזמנה', (p.book || {}).url)}</p>
+        <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : '<span class="nolink">אין עדיין סרטון</span>'}${a('להזמנה', (p.book || {}).url)}</p>
         ${voteRow(id)}</article>`; }).join('')}</div>`;
 }
 
