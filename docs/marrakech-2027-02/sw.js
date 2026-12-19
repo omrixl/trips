@@ -1,4 +1,4 @@
-const V='f1864f3300',FILES=["./", "app.js", "core.js", "data.enc", "fonts/LICENSE-heebo.txt", "fonts/LICENSE-reem-kufi.txt", "fonts/heebo-hebrew-wght-normal.woff2", "fonts/heebo-latin-wght-normal.woff2", "fonts/reem-kufi-arabic-600-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
+const V='93c495f921',FILES=["./", "app.js", "core.js", "data.enc", "fonts/LICENSE-heebo.txt", "fonts/LICENSE-reem-kufi.txt", "fonts/heebo-hebrew-wght-normal.woff2", "fonts/heebo-latin-wght-normal.woff2", "fonts/reem-kufi-arabic-600-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
 // Caches belong to the whole site, so every name carries this app's own path. Never touch another trip's caches.
 const P='trip:'+new URL(self.registration.scope).pathname+':',APP=P+V,EXT=P+'ext';
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

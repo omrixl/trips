@@ -154,3 +154,14 @@ nav button[aria-current=true]{background:var(--cream);color:var(--bg2)}
 .rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hotel .facts{padding:12px 14px;display:grid;gap:4px;font-size:14px}
+.hotel .facts b{color:var(--saf);font-weight:700}
+.hotel .more{padding:0 14px;font-size:14px}
+.hotel .more summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.hotel ul{margin:0 0 10px;padding-inline-start:18px;display:grid;gap:3px;font-size:14px}
+.hotel .pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hotel .pc>div{padding:10px 12px}
+.hotel .pc b{display:block;font-size:13px;margin-bottom:4px;color:var(--saf)}
+.hotel .pc ul{margin:0;font-size:13px}
+.hotel .links{justify-content:center}
+.arch .cap small{color:var(--light)}

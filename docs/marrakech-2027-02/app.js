@@ -98,17 +98,28 @@ function todayView() {
     }).join('')}</ol>` : `<p class="empty glass">${idx === 0 || idx === D.days.length - 1 ? '' : 'היום הזה עוד בבנייה. הוא ייכנס אחרי שהמקומות ייבדקו לשעות של הרמדאן.'}</p>`}`;
 }
 
-/* ---- hotels: arches with the hotel and the room ---- */
+/* ---- hotels: arches with the hotel and the room, full details to decide in the app ---- */
+const li = arr => (arr || []).map(x => `<li>${h(x)}</li>`).join('');
 function hotelView() {
-  const H = (D.hotels && D.hotels.options) || [];
+  const Hs = (D.hotels && D.hotels.options) || [];
   return `<header class="title">${status()}<h1>איפה ישנים</h1><p>${h(D.hotels ? D.hotels.note : '')}</p></header>${frieze()}
-    <div class="rail" id="rail">${H.map(o => { const v = hv[o.id] || 'hotel', img = T.blob(v === 'room' ? o.roomPhoto : o.photo);
+    <div class="rail" id="rail">${Hs.map(o => { const v = hv[o.id] || 'hotel', img = T.blob(v === 'room' ? o.roomPhoto : o.photo);
       return `<article class="hotel"><div class="arch">${img ? `<img alt="${esc(v === 'room' ? 'החדר ב-' + o.name : o.name)}" src="${esc(img)}">` : ''}<div class="shade"></div>
-        ${o.pick ? '<span class="chip hot pick">ההמלצה שלי</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.area)}</small></div></div>
+        ${o.pick ? '<span class="chip hot pick">ההמלצה שלי</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.style || '')}</small></div></div>
         <div class="seg" role="group" aria-label="תמונה"><button data-hv="${esc(o.id)}:hotel" aria-pressed="${v === 'hotel'}">המלון</button><button data-hv="${esc(o.id)}:room" aria-pressed="${v === 'room'}">החדר</button></div>
-        <div class="stats"><div><b>${h(o.price)}</b><small>5 לילות</small></div><div><b>${h(o.room)}</b><small>גודל החדר</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
-        <p class="note">${[o.extra, o.spa, o.score, o.cancel].filter(Boolean).map(h).join(' · ')}</p></article>`; }).join('')}</div>
-    <div class="dots" aria-hidden="true">${H.map((_, i) => `<i class="${i === hi ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="stats"><div><b>${h(o.perNight || o.price)}</b><small>${h(o.price)} ל-5 לילות</small></div><div><b>${h(o.room)}</b><small>${h(o.roomType || 'גודל החדר')}</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
+        <div class="facts glass">
+          <p><b>איפה:</b> ${h(o.area)}</p>
+          <p><b>ארוחת בוקר:</b> ${h(o.breakfast || '')} · <b>ביטול:</b> ${h(o.cancel || '')}</p>
+          <p><b>ציון:</b> ${h(o.score || '')}</p>
+          ${o.priceNote ? `<p class="meta">${h(o.priceNote)}</p>` : ''}
+        </div>
+        <details class="more glass"><summary>מה יש במלון</summary><ul>${li(o.facilities)}</ul></details>
+        <div class="pc"><div class="glass"><b>בעד</b><ul>${li(o.pros)}</ul></div><div class="glass"><b>נגד</b><ul>${li(o.cons)}</ul></div></div>
+        <p class="links">${a('ניווט', T.goUrl(o), 'go')}${a('במפה', T.mapUrl(o))}${o.source ? a('ב-' + o.source[0], o.source[1]) : ''}</p>
+      </article>`; }).join('')}</div>
+    <div class="dots" aria-hidden="true">${Hs.map((_, i) => `<i class="${i === hi ? 'on' : ''}"></i>`).join('')}</div>
+    ${D.hotels && D.hotels.dropped && D.hotels.dropped.length ? `<h3>מה ירד מהרשימה</h3><ul class="rows">${D.hotels.dropped.map(t => `<li class="glass"><small>${h(t)}</small></li>`).join('')}</ul>` : ''}
     ${(D.stays || []).length ? `<h3>המלון שהוזמן</h3><ul class="rows">${D.stays.map(s => `<li class="glass"><span><b>${h(s.name)}</b><br><small>${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</small></span><span class="links">${a('ניווט', T.goUrl(s), 'go')}</span></li>`).join('')}</ul>` : ''}`;
 }
 
