@@ -177,3 +177,20 @@ nav button{min-width:58px}
 .vote button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:var(--bg2)}
 .filt button[data-pf]{white-space:nowrap}
 .pick .skip{font-size:13px;color:var(--saf);border-inline-start:3px solid var(--saf);padding-inline-start:8px}
+/* feedback round: compact sun and weather, real map, photos everywhere, getting there, where to book */
+.wx{margin:10px 20px 0;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-size:13px;color:var(--mute);border-radius:16px}
+.wx b{color:var(--cream);font-weight:700}
+.mapbox{margin:12px 20px 4px;display:grid;gap:8px}
+.gmap{display:block;width:100%;height:240px;border:0;border-radius:20px;background:var(--bg2);border:1px solid var(--line)}
+.mapbox .map{width:100%;margin:0}
+.thumb{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover;display:block}
+.srow{display:flex;align-items:center;gap:12px;min-width:0}
+.srow>span{display:grid;gap:2px;min-width:0}
+.way,.book{margin:0;font-size:14px}
+.way a,.book a{color:var(--saf);font-weight:700}
+.pick .pimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin-bottom:4px}
+.brow{justify-content:flex-start!important}
+.brow>span:nth-child(2){flex:1;min-width:0}
+.now .vote button{color:var(--bg2);border-color:#0002}
+.now .vote button[aria-pressed=true]{color:var(--bg2)}
+.now .way a,.now .book a{color:var(--bg3)}
