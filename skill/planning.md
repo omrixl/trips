@@ -105,9 +105,10 @@ Verify again 7 days before departure, the day before, and every morning of the t
 
 ## 7. Lodging and getting around
 
-1. Follow the profile's lodging rules. If the stay is not booked, compare 3 or 4 options with the real price for the dates, the room type, and walking minutes to the trip's anchors.
-2. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
-3. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
+1. Follow the profile's lodging rules. If the stay is not booked, compare at least 5 options with the real price for the dates, the room type, and walking minutes to the trip's anchors.
+2. Spread the options across the user's whole budget range: one near the bottom, one near the top, the rest between, each a different style (hotel, riad or boutique, design, classic, modern). Never cluster them in a narrow band.
+3. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
+4. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
 
 ## 8. Bookings
 
@@ -115,6 +116,7 @@ Verify again 7 days before departure, the day before, and every morning of the t
 2. Book in the browser when you control one signed in as the user. The user enters payment details and one-time codes personally.
 3. After booking: save the confirmation into the trip's files (technical section 2.3), set the stop's tag and the place's `book.status`, add a line to `bookings`, publish.
 4. What could not be booked becomes a line in `tasks`, with what the user needs to do and by when.
+5. Record where each place is booked (official site, booking platform, phone or walk-in only) in `book`, for every place that takes bookings, whether or not it is booked yet.
 
 ## 9. During the trip
 

@@ -98,6 +98,15 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 6. Bookings with their documents, the stays, and the open tasks.
 7. Visible state: offline ("everything is saved"), and "updated" when a newer plan arrived.
 8. Phone first: 390 px wide, safe-area padding, touch targets of 44 px, one-hand reach for navigation.
+9. A photo for every place, in every tab where the place appears: today's stops, the day plan, the places list, the choice list, bookings and stays. A place with no photo is not finished.
+10. A reel link for every place (Instagram, preferably one with many likes from a popular creator), next to its map link.
+11. Getting there: every stop after the first says how to get to it from the previous stop (mode and minutes) with a one-tap directions link from that stop, not only from the phone's position.
+12. A working map at the top of each day: the day's stops on real map tiles when online, with one tap to open the whole day's route in Google Maps. The schematic map is only the offline fallback. Every scheduled place needs coordinates.
+13. Where to book: every place that takes bookings or tickets shows where (official site or booking platform) with a link, in the place card and in the bookings tab.
+14. Weather, not astronomy: one compact line per day for sunrise and sunset (or iftar, during Ramadan), and that day's weather. Far from the date show the climate average and label it as an average; once the date is in forecast range, show the forecast.
+15. Decide in place: wherever a place appears in a list (places, choice), it can be marked in or out of the plan, in one tap.
+16. One display currency for the whole app, taken from the profile. Convert every price into it, refresh the conversion when the plan is republished, and never show the rate or the source currency.
+17. Professional voice: no names of the travellers, no "X asked for", no personal event labels (birthdays, anniversaries) in the app's text. The app describes places and plans, not the people.
 
 ### 4.4 Offline
 
@@ -113,6 +122,8 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 3. No em dashes. No comma before "ו" or "או" in a list.
 4. Hours as 24h HH:MM, ranges with an en dash and no spaces (21:00–23:15). Prices with the local currency sign.
 5. Test the screen: mixed Hebrew and Latin lines, times, prices and addresses must read in the right order. If one does not, the text skipped `T.h()`.
+6. Check every badge, tag and label next to text for a missing space or a run-together word ("מנרההוזמן"). Labels sit in their own element with spacing, never glued to the text before them.
+7. Mixed lines put the Hebrew frame first and the Latin name as a whole unit inside it; never split a Latin name across a line break or around punctuation.
 
 ## 5. Commands
 
