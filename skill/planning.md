@@ -129,8 +129,8 @@ The profile is a living file. Update it whenever the user tells you something la
 1. **What counts.** A lasting like or dislike, a new default, a changed fact, a correction to an item marked (initial). The test: will it still be true on the next trip? A choice made for this trip only stays in the trip and does not touch the profile.
 2. **Only what the user said.** Never save your own conclusion as a preference. If you cannot tell whether it is lasting, ask in one line: "לשמור את זה כהעדפה קבועה?"
 3. **Where.** Edit the matching rule in the profile in place. Replace a rule that changed instead of adding an exception next to it, and remove "(initial)" from an item the user confirmed or corrected. Trip lessons go to profile section 6 with the date.
-4. **How.** Pull the repo, unpack the profile, edit, pack with the same profile code, commit as `profile: update` with no detail (commit messages are public), push. Do it in the same session and tell the user in one line what was saved.
-5. **If you cannot push.** Give the user a short block titled "עדכון לפרופיל" with the exact lines to change, to hand to an agent that can.
+4. **How.** The profile is `profile.md` in the private repo `omrixl/trips-profile`. Pull it, edit the file in place, commit as `profile: update` with no detail, push. No code is needed. Never copy the profile into the public `omrixl/trips` repo. Do it in the same session and tell the user in one line what was saved.
+5. **If you cannot push to the private repo.** Give the user a short block titled "עדכון לפרופיל" with the exact lines to change, to hand to an agent that can.
 6. **After every trip.** Ask what worked and what did not, in one short round, and save the answers the same way. The next trip starts from there.
 
 ## 11. Done means

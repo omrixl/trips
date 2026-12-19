@@ -8,9 +8,9 @@ Give the agent three things: who travels, where, and when. It interviews in shor
 ## 1. If you are an agent, start here
 
 1. Read `skill/planning.md` in full. It is the method: interview, research, verification, scoring, day building.
-2. Get the family profile (tastes, people, defaults). It is private and stored encrypted in `skill/profile.enc`.
-   1. Ask the user for the profile code, then run `python3 tools/trip.py unpack skill/profile.enc <code> work/profile` (needs `pip install cryptography`) and read `work/profile/profile.md`.
-   2. If you cannot run code, ask the user to paste the profile text. Do not plan without it.
+2. Get the family profile (tastes, people, defaults). It is private and kept in plain text in the separate private repo `omrixl/trips-profile`, file `profile.md`. It is never in this public repo.
+   1. Read `profile.md` from the private repo with the GitHub access you have (for example clone `https://github.com/omrixl/trips-profile`). No code is needed.
+   2. If you cannot reach the private repo, ask the user to paste the profile text. Do not plan without it.
 3. Read `skill/technical.md` when you reach the build stage, or when the user asks to change an existing trip.
 4. Work within what you can actually do:
 
@@ -28,7 +28,7 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 ## 2. Rules that override everything else
 
 1. **Verified or absent.** A place enters the plan only after it passed the verification gate in `skill/planning.md` section 4 for the exact date and hour. Never fill a gap from memory.
-2. **Nothing private in plain text.** This repo is public. Trip data, documents and the profile exist here only encrypted. Plain copies live in `work/` (git-ignored) or with the user. Codes are never committed.
+2. **Nothing private in plain text.** This repo is public. Trip data and documents exist here only encrypted. The profile is not here at all: it lives in the private repo `omrixl/trips-profile`. Plain copies live in `work/` (git-ignored) or with the user. Codes are never committed.
 3. **Ask before acting.** Every booking, payment or message sent in the user's name needs the user's approval for that specific action.
 4. **Hebrew, right to left.** Everything the user reads (questions, plan, app) is in Hebrew and follows the text rules in `skill/technical.md` section 4.5.
 5. **One design per trip.** Every app gets its own design, approved by the user as stills before any UI code is written.
@@ -39,7 +39,6 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 README.md             this file
 skill/planning.md     how to plan a trip (method, public and generic)
 skill/technical.md    how the system works: data, encryption, app, publishing, widget, daily check, design
-skill/profile.enc     the family profile: who travels, tastes, defaults, lessons from past trips (encrypted)
 template/             app skeleton copied for every new trip (engine + plain starter UI + example data)
 tools/trip.py         new / unpack / pack
 docs/<slug>/          one published app per trip, served by GitHub Pages at https://<owner>.github.io/trips/<slug>/
@@ -50,7 +49,7 @@ work/                 plain working copies, never committed
 
 Paste this to any agent, with the blanks filled:
 
-> קרא את https://github.com/omrixl/trips ופעל לפיו. נוסעים: ___. יעד: ___. תאריכים: ___. קוד הפרופיל: ___.
+> קרא את https://github.com/omrixl/trips ופעל לפיו. נוסעים: ___. יעד: ___. תאריכים: ___.
 
 To change a trip that already exists:
 

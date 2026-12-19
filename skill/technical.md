@@ -7,7 +7,7 @@ Read this before building, publishing or changing a trip app.
 | Thing | Where it lives | Notes |
 |---|---|---|
 | The skill (knowledge base) | `README.md`, `skill/*.md` in this repo | Plain Markdown, readable by any agent |
-| The family profile | `skill/profile.enc` | Encrypted. Plain copy only in `work/profile/` |
+| The family profile | `profile.md` in the private repo `omrixl/trips-profile` | Plain text, private. Never copied into this public repo |
 | A trip's plan and private files | `docs/<slug>/data.enc` | One encrypted file: `trip.json` + photos + booking documents. It is the single source of truth for the trip |
 | A trip's app | `docs/<slug>/` | Plain HTML, CSS and JavaScript. No framework, no build step, no server |
 | Hosting | GitHub Pages, branch `main`, folder `/docs` | App address: `https://<owner>.github.io/trips/<slug>/#k=<code>` |
@@ -57,7 +57,7 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 1. The repo and the site are public. Only encrypted files, the app code and this skill are committed. Before every commit, check that nothing from `work/` and no code is staged.
 2. Encryption: AES-256-GCM, key derived from the code with PBKDF2-SHA256 (250,000 rounds). The same format in `tools/trip.py` and `template/core.js`.
 3. Every trip has its own code, created by `trip.py new`. Give it to the user at once as a full link. It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
-4. The profile has its own code, known to the user only. Never put profile content in a trip's files beyond what the plan itself shows.
+4. The profile lives only in the private repo `omrixl/trips-profile` and needs no code. Never copy it into this repo, and never put profile content in a trip's files beyond what the plan itself shows.
 5. Slugs, folder names and commit messages are public: destination and month only (`lisbon-2027-03`). No names, no trip character.
 
 ## 4. The app
@@ -165,7 +165,7 @@ Create scheduled runs with whatever scheduler your platform has: one 7 days befo
 
 ```
 Daily check for trip <slug>. Read https://github.com/omrixl/trips (README.md, then skill/technical.md section 8).
-Trip code: <code>. Profile code: <code>.
+Trip code: <code>. The family profile is profile.md in the private repo omrixl/trips-profile.
 1. Unpack the trip. Verify again every stop of today and tomorrow (skill/planning.md section 4):
    open at the planned hour, bookings still standing, weather, strikes, closures, road or transit disruptions.
 2. Look for something new worth adding today near the route: an opening, an event, a viral place.
