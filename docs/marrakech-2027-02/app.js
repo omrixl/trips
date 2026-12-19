@@ -77,8 +77,9 @@ function wxLine(day, L) {   // one line: sun times and the day's weather, the fo
   const s = sun(day.date), wx = T.weather(day.date), c = D.trip.climate, live = L.day === day, n = L.min;
   const parts = [`זריחה ${hm(s.rise)}`, `שקיעה ואיפטאר ${hm(s.set)}`];
   if (live && n >= s.rise && n < s.set) parts.push(`עוד ${dur(s.set - n)} לאיפטאר`);
-  const w = wx ? `${wx.min}°–${wx.max}°${wx.rain > 20 ? ` · גשם ${wx.rain}%` : ''} · תחזית` : c ? `${c.min}°–${c.max}° · ${c.label}` : '';
-  return `<div class="wx glass"><span>${h(parts.join(' · '))}</span>${w ? `<b>${h(w)}</b>` : ''}</div>`;
+  const t = (lo, hi) => `<bdi dir="ltr">${lo}°–${hi}°</bdi>`;
+  const w = wx ? `${t(wx.min, wx.max)}${wx.rain > 20 ? ` · גשם ${wx.rain}%` : ''} · תחזית` : c ? `${t(c.min, c.max)} · ${h(c.label)}` : '';
+  return `<div class="wx glass"><span>${h(parts.join(' · '))}</span>${w ? `<b>${w}</b>` : ''}</div>`;
 }
 const q = p => [p.name, p.address].filter(Boolean).join(', ');
 const enc = encodeURIComponent;
