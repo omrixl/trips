@@ -28,12 +28,78 @@ function card(p) {   // one place: used inside a stop and in the places list
     <p class="links">${a('ניווט', T.goUrl(p, 'driving'), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p></div>`;
 }
 
+/* Tile coordinates are projected from the decrypted stops only while the app is open.
+   OpenStreetMap tiles use the browser's normal HTTP cache, not the app's offline cache.
+   The numbered schematic remains available offline or when the tile service is unavailable. */
+const mapPoint = ([lat, lon], z) => {
+  const n = 256 * 2 ** z, r = Math.max(-85.05112878, Math.min(85.05112878, lat)) * Math.PI / 180;
+  return [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n];
+};
+function routeMap(pins, placeFor) {
+  if (!pins.length) return '';
+  const coords = pins.map(s => placeFor(s).coords), W = 360, H = 264, M = 38;
+  const lo = (p, i) => Math.min(...p.map(x => x[i])), hi = (p, i) => Math.max(...p.map(x => x[i]));
+  let z = 14, points;
+  for (; z >= 2; z--) {
+    points = coords.map(c => mapPoint(c, z));
+    if (hi(points, 0) - lo(points, 0) <= W - 2 * M && hi(points, 1) - lo(points, 1) <= H - 2 * M) break;
+  }
+  const left = (lo(points, 0) + hi(points, 0) - W) / 2, top = (lo(points, 1) + hi(points, 1) - H) / 2;
+  const xy = points.map(([x, y]) => [Math.round(x - left), Math.round(y - top)]);
+  const fallback = T.plot(coords).map(([x, y]) => [Math.round(W / 2 + (x - 50) * 2.25), Math.round(H / 2 + (y - 50) * 2.25)]);
+  const overlay = pts => `<svg class="map-overlay" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <polyline points="${pts.map(p => p.join(',')).join(' ')}"/>
+    ${pts.map(([x,y],i) => `<g><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y}" dy=".35em">${i+1}</text></g>`).join('')}</svg>`;
+  let tiles = '';
+  if (navigator.onLine) {
+    const count = 2 ** z;
+    for (let x = Math.floor(left / 256); x <= Math.floor((left + W - 1) / 256); x++) {
+      for (let y = Math.floor(top / 256); y <= Math.floor((top + H - 1) / 256); y++) {
+        if (y < 0 || y >= count) continue;
+        const tx = ((x % count) + count) % count;
+        tiles += `<img class="map-tile" alt="" referrerpolicy="strict-origin-when-cross-origin" src="https://tile.openstreetmap.org/${z}/${tx}/${y}.png" style="left:${(x * 256 - left) / W * 100}%;top:${(y * 256 - top) / H * 100}%;width:${256 / W * 100}%;height:${256 / H * 100}%">`;
+      }
+    }
+  }
+  const q = p => encodeURIComponent(p.coords.join(','));
+  const route = pins.length > 1 ? `https://www.google.com/maps/dir/?api=1&origin=${q(placeFor(pins[0]))}&destination=${q(placeFor(pins.at(-1)))}&travelmode=driving${pins.length > 2 ? '&waypoints=' + pins.slice(1,-1).map(s => q(placeFor(s))).join('%7C') : ''}` : T.mapUrl(placeFor(pins[0]));
+  return `<section class="route-map" aria-label="מפת המסלול">
+    <div class="map-viewport" role="group" aria-label="מפת עצירות היום לפי הסדר">
+      <div class="map-schematic">${overlay(fallback)}</div>
+      ${tiles ? `<div class="map-online">${tiles}${overlay(xy)}<a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>` : ''}
+    </div>
+    <div class="map-caption"><span data-map-status>${tiles ? 'מפה סכמטית עד לטעינת מפת הכבישים' : 'מפה סכמטית במצב לא מקוון'}</span><span>קו מקווקו: סדר העצירות</span></div>
+    <ol class="map-legend">${pins.map((s,i) => `<li><i class="pin">${i+1}</i>${h(placeFor(s).name)}</li>`).join('')}</ol>
+    <div class="map-actions">${a('מסלול נהיגה בגוגל מפות', route, 'go')}</div>
+  </section>`;
+}
+function finishMap() {
+  const map = $.querySelector('.route-map'), online = map?.querySelector('.map-online');
+  if (!online) return;
+  const tiles = [...online.querySelectorAll('.map-tile')], caption = map.querySelector('[data-map-status]');
+  let pending = tiles.length, failed = false;
+  const done = (image, ok) => {
+    if (image.dataset.checked) return;
+    image.dataset.checked = '1'; pending--; failed ||= !ok;
+    if (!pending && map.isConnected) {
+      if (!failed) {
+        map.classList.add('map-ready'); caption.textContent = 'מפת כבישים';
+      } else caption.textContent = 'מפה סכמטית (מפת הכבישים אינה זמינה כרגע)';
+    }
+  };
+  tiles.forEach(image => {
+    image.addEventListener('load', () => done(image, true), {once:true});
+    image.addEventListener('error', () => done(image, false), {once:true});
+    if (image.complete) done(image, image.naturalWidth > 0);
+  });
+}
+
 function dayView(day) {
   const L = T.live(), wx = T.weather(day.date), P = s => D.places[s.place] || {};
-  const pins = day.stops.filter(s => P(s).coords), xy = T.plot(pins.map(s => P(s).coords));
+  const pins = day.stops.filter(s => P(s).coords?.length === 2);
   const state = i => L.day !== day ? '' : i === L.cur ? 'now' : i === L.next ? 'next' : i < (L.cur >= 0 ? L.cur : L.next >= 0 ? L.next : 1e9) ? 'past' : '';
-  return `<header><h2>${h(day.title)}</h2><p>${h(day.summary)}</p>${wx ? `<p class="meta">${h(`${wx.min}°–${wx.max}°`)} · גשם ${h(wx.rain + '%')}</p>` : ''}</header>
-    ${pins.length < 2 ? '' : `<svg class="map" viewBox="0 0 100 100" role="img" aria-label="מפת המסלול"><polyline points="${xy.map(p => p.join(',')).join(' ')}"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.4"/><text x="${p[0]}" y="${p[1] + 1.3}">${i + 1}</text>`).join('')}</svg>`}
+  return `<header><h2>${h(day.title)}</h2><p>${h(day.summary)}</p>${wx ? `<p class="meta">תחזית באזור החווה: ${h(`${wx.min}°–${wx.max}°`)} · גשם ${h(wx.rain + '%')}</p>` : ''}</header>
+    ${routeMap(pins, P)}
     <ol class="line">${day.stops.map((s, i) => {
       const p = P(s), st = state(i), n = pins.indexOf(s) + 1;
       return `<li class="${st}"><details ${st === 'now' ? 'open' : ''}><summary><time>${h(s.t + (s.end ? '–' + s.end : ''))}</time>${n ? `<i class="pin">${n}</i>` : ''}
@@ -65,6 +131,7 @@ function draw() {
   $.innerHTML = `<div class="top"><h1>${h(D.trip.title)}</h1><p>${h(D.trip.dates)}${L.phase === 'before' ? ' · ' + h(`עוד ${left} ימים`) : ''}${navigator.onLine ? '' : ' · <i class="tag">בלי אינטרנט, הכול שמור</i>'}${T.updated ? ' · <i class="tag">עודכן</i>' : ''}</p></div>
     <main>${day ? dayView(day) : view === 'places' ? placesView() : infoView()}</main>
     <nav>${D.days.map(d => tab(d.date, d.date.slice(8), d.short)).join('')}${tab('places', '✦', 'מקומות')}${tab('info', '⋯', 'הזמנות')}</nav>`;
+  if (day) finishMap();
 }
 
 $.addEventListener('click', e => {
