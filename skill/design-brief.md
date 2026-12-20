@@ -141,7 +141,7 @@ Write the answer as a direction with a name and one sentence ("Mashrabiya at nig
 
 ## 5. The quality bar: it must not look AI-made
 
-The test: would a good studio designer from that city ship it as a polished modern product? If it could be any city's app with the name swapped, it fails.
+The test: would a good studio designer from that city ship it as a polished modern product? If it could be any city's app with the name swapped, it fails. The user's bar, in his words: it must feel like a top-10 App Store app, not like AI output. "Clean and consistent" does not pass; compare every still against a real top-chart app and name what still reads as generated.
 
 **Avoid** (each of these reads as generated):
 1. Purple, blue or teal gradients, glow and blur used as decoration, glassmorphism everywhere.
@@ -153,6 +153,13 @@ The test: would a good studio designer from that city ship it as a polished mode
 7. Equal weight for everything: no clear first thing to read on a screen.
 
 **Do:** follow part 1 for the structure and part 2 for the theme, use real photos of the real places, keep one accent for what matters now, and keep every pixel of text real: the trip's data, in Hebrew, right to left, following technical 4.5.
+
+What earns the top-10 feel, checked in every round:
+1. One large real photo leads the screen; imagery is photography, never emoji or icon grids.
+2. A clear type hierarchy: one big title, quiet small details. Not everything at the same weight.
+3. Restraint: few colors, generous air, no gradient or shadow filling every corner. A generic dark palette with gold accents that any trip could wear is a fail, however polished.
+4. Native-feeling motion: smooth transitions between days and tabs, cards that open rather than jump. A still that cannot say how it moves is unfinished.
+5. One signature element drawn from this trip itself (its route, its light, its craft), built into the layout, not pasted on.
 
 ## 6. Mandatory components, in the first round
 

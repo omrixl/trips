@@ -162,6 +162,8 @@ One-time repo setup by the owner: create the public repo, then Settings → Page
 
 Every trip gets its own design. The starter in `template/` is a wireframe and is never shipped as is.
 
+The bar: it must feel like a top-10 App Store app, not like AI output. The tells of AI design are banned: a generic dark palette with gold accents that any trip could wear with a color swap, uniform cards where everything has the same weight, emoji standing in for imagery, gradients and shadows filling every corner, a schematic map where a real one belongs. What earns the bar instead: one large real photo leading the screen, a clear type hierarchy (one big title, quiet small details), restraint (few colors, generous air), native-feeling motion (smooth day/tab transitions, cards that open rather than jump), and one signature element drawn from this trip itself, never a generic motif. Judge every still against this bar before it goes to the user; "clean and consistent" is not enough.
+
 Claude: load the `frontend-design` and `cook` skills when they are available and follow them; this section is the summary for agents without them. A worked example of the loop is in the `cook/` folder of github.com/omrixl/milim.
 
 1. **Brief.** Read `skill/design-brief.md` in full. The interface is fixed and comes from the Marrakech app (its part 1); the theme is new and comes from the destination and the occasion (its parts 2 and 3). Copy it to `work/<slug>/brief.md` and fill in its part 4. Its parts 5 to 7 (the quality bar, the mandatory components, the check before sending) apply as written.
