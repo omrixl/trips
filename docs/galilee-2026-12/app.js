@@ -16,16 +16,21 @@ window.UI = {
     const L = T.live(); view = L.day ? L.date : L.phase === 'after' ? D.days.at(-1).date : D.days[0].date;
     draw(); const el = document.querySelector('.now,.next'); if (el) el.scrollIntoView({ block: 'center' });
   },
-  refresh() { if (D) draw(); }
+  refresh() { if (D) { const opened = [...$.querySelectorAll('details')].map((el,i) => el.open ? i : -1).filter(i => i >= 0); draw(); const details = $.querySelectorAll('details'); opened.forEach(i => { if (details[i]) details[i].open = true; }); } }
 };
 
+function placePhoto(p) {
+  const src = T.blob(p.photo), credit = (p.links || []).find(l => l[0].includes('התמונה') || l[0].includes('תמונת פרסומי'));
+  if (!src) return '';
+  return `<figure class="place-photo"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(src)}" onerror="this.hidden=true;this.parentElement.classList.add('photo-failed')"><figcaption><span class="photo-fallback">התמונה אינה זמינה כרגע. </span>${credit ? a(credit[0],credit[1]) : ''}</figcaption></figure>`;
+}
 function card(p) {   // one place: used inside a stop and in the places list
   const s = T.score(p), b = p.book || {};
-  return `<div class="card">${p.photo ? `<img loading="lazy" alt="" src="${esc(T.blob(p.photo))}" onerror="this.remove()">` : ''}
+  return `<div class="card">${placePhoto(p)}
     <p>${h(p.why)}</p><p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
     ${p.kids ? `<p class="meta">ילדים: ${h(p.kids)}</p>` : ''}
     ${s == null ? '' : `<details><summary>התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
-    <p class="links">${a('ניווט', T.goUrl(p, 'driving'), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p></div>`;
+    <p class="links">${a('ניווט', T.goUrl(p, 'driving'), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).filter(l => !l[0].includes('התמונה') && !l[0].includes('תמונת פרסומי')).map(l => a(l[0], l[1])).join('')}</p></div>`;
 }
 
 /* Tile coordinates are projected from the decrypted stops only while the app is open.
@@ -104,12 +109,12 @@ function dayView(day) {
       const p = P(s), st = state(i), n = pins.indexOf(s) + 1;
       return `<li class="${st}"><details ${st === 'now' ? 'open' : ''}><summary><time>${h(s.t + (s.end ? '–' + s.end : ''))}</time>${n ? `<i class="pin">${n}</i>` : ''}
         <b>${h(s.title || p.name)}</b>${st === 'now' ? ' <i class="tag">עכשיו</i>' : st === 'next' ? ' <i class="tag">הבא</i>' : ''}${s.tag ? ` <i class="tag">${h(s.tag)}</i>` : ''}
-        ${s.route ? `<small>${h(s.route)}</small>` : ''}</summary>${s.note ? `<p>${h(s.note)}</p>` : ''}${s.place ? card(p) : ''}</details></li>`;
+        ${s.route ? `<small>${h(s.route)}</small>` : ''}</summary>${s.note ? `<p>${h(s.note)}</p>` : ''}${s.place ? card(p) : ''}${s.options?.length ? `<section class="alternatives"><h3>אפשרויות נוספות</h3>${s.options.filter(id => D.places[id]).map(id => `<details class="alternative"><summary><b>${h(D.places[id].name)}</b></summary>${card(D.places[id])}</details>`).join('')}</section>` : ''}</details></li>`;
     }).join('')}</ol>`;
 }
 
 function placesView() {   // the long list: every verified option, filtered by kind, best fit first
-  const when = {}; D.days.forEach(d => d.stops.forEach(s => s.place && (when[s.place] = d.title)));
+  const when = {}; D.days.forEach(d => d.stops.forEach(s => { if (s.place) when[s.place] = d.title; (s.options || []).forEach(id => { if (!when[id]) when[id] = 'חלופה · ' + d.title; }); }));
   const all = Object.entries(D.places), kinds = [...new Set(all.map(([, p]) => p.kind))];
   return `<header><h2>מקומות</h2><p class="chips">${['', ...kinds].map(k => `<button data-kind="${esc(k)}" aria-pressed="${k === kind}">${h(k || 'הכול')}</button>`).join('')}</p></header>
     ${all.filter(([, p]) => !kind || p.kind === kind).sort((x, y) => (T.score(y[1]) || 0) - (T.score(x[1]) || 0))
@@ -119,7 +124,7 @@ function placesView() {   // the long list: every verified option, filtered by k
 function infoView() {
   const done = T.store.get('tasks', {});
   return `<header><h2>הזמנות ומסמכים</h2></header>
-    ${(D.stays || []).map(s => `<div class="card"><b>${h(s.name)}</b><p class="meta">${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</p><p class="links">${a('ניווט', T.goUrl(s, 'driving'), 'go')}${a('אתר', s.url)}</p></div>`).join('')}
+    ${(D.stays || []).map(s => `<div class="card">${placePhoto(s)}<b>${h(s.name)}</b><p class="meta">${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</p><p class="links">${a('ניווט', T.goUrl(s, 'driving'), 'go')}${a('אתר', s.url)}</p></div>`).join('')}
     <ul class="rows">${(D.bookings || []).map(b => `<li><span><b>${h(b.what)}</b> ${h(b.when)}${b.ref ? ' · ' + h(b.ref) : ''}</span>${a('מסמך', T.blob(b.doc))}</li>`).join('')}</ul>
     <h2>נשאר לסגור</h2><ul class="rows">${(D.tasks || []).map(t => `<li><label><input type="checkbox" data-task="${esc(t.id)}" ${done[t.id] ? 'checked' : ''}> ${h(t.text)}</label></li>`).join('')}</ul>
     <p class="links">${(D.sources || []).map(l => a(l[0], l[1])).join('')}</p>`;
