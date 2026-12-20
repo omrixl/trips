@@ -102,6 +102,7 @@ Verify again 7 days before departure, the day before, and every morning of the t
 6. Every reserved dinner has a verified backup. Every outdoor block has an indoor alternative in the list.
 7. Arrival and departure days are real days: plan them around the flight, luggage and check-in times.
 8. Write for use on the street: a stop note is at most two sentences, concrete (what to order, which entrance, what to bring).
+9. No long idle blocks. A rest at the hotel is at most about 90 minutes, and an arrival day gets a short check-in, not an afternoon off. Fill the rest of the gap with nearby places from the list, such as a late lunch, a garden, a hammam or a sunset rooftop. Only a day that starts before dawn (a balloon, an early flight) earns a longer break, and even then it is a rest of about 90 minutes followed by a lunch or a short outing.
 
 ## 7. Lodging and getting around
 

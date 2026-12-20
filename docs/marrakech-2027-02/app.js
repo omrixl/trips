@@ -62,11 +62,12 @@ function bookLine(p) {
   const b = p.book || {};
   return b.status || b.url ? `<p class="book"><b>איפה מזמינים:</b> ${h(b.status || 'באתר של המקום')}</p>` : '';
 }
+const dishLine = p => !p.dishes ? '' : `<p class="dish"><b>מנות חובה:</b> ${h(Array.isArray(p.dishes) ? p.dishes.join(' · ') : p.dishes)}</p>`;
 function card(p, id) {
   const s = T.score(p), b = p.book || {};
   return `<div class="card">${img(p)}
     ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
-    ${bookLine(p)}
+    ${dishLine(p)}${bookLine(p)}
     ${s == null ? '' : `<details><summary class="meta">התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
     <p class="links">${a('ניווט', T.goUrl(p), 'go')}${a('במפה', T.mapUrl(p))}${a('להזמנה', b.url)}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : ''}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p>
     ${id ? voteRow(id) : ''}</div>`;
@@ -185,7 +186,7 @@ function pickView() {
       return `<article class="pick glass">${img(p, 'pimg')}<div class="ph"><b>${h(p.name)}</b><small>${h([p.kind, p.area].filter(Boolean).join(' · '))}</small></div>
         ${p.skip ? `<p class="skip">למה השארתי בחוץ: ${h(p.skip)}</p>` : ''}
         ${g.count ? `<p class="g"><span class="star">★ ${h(g.rating)}</span> ${Number(g.count).toLocaleString('en-US')} ביקורות בגוגל${g.of ? ` · של ${h(g.of)}` : ''}</p>` : ''}
-        ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>${bookLine(p)}
+        ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>${dishLine(p)}${bookLine(p)}
         <p class="meta">${h(when[id] ? 'בתוכנית: ' + when[id] : 'עוד לא בתוכנית')}</p>
         <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : '<span class="nolink">אין עדיין סרטון</span>'}${a('להזמנה', (p.book || {}).url)}</p>
         ${voteRow(id)}</article>`; }).join('')}</div>`;
@@ -221,5 +222,17 @@ $.addEventListener('click', e => {
   else if (vo) { const [id, w] = vo.dataset.vote.split(':'), all = T.store.get('votes', {}); all[id] = all[id] === w ? '' : w; T.store.set('votes', all);
     if (tab === 'pick') draw(); else vo.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === vo && all[id] === w)); }
 });
+/* swipe: on the day screen it moves between days, elsewhere between tabs. In RTL the next item sits to the left, so a swipe to the right moves forward */
+const TABS = ['today', 'hotel', 'places', 'pick', 'info'];
+let sw = null;
+$.addEventListener('touchstart', e => { const x = e.target.closest('.rail, .mapbox, .days, .filt, iframe, input, textarea');
+  sw = x || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+$.addEventListener('touchend', e => { if (!sw) return; const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || dt > 700) return;
+  const step = dx > 0 ? 1 : -1;
+  if (tab === 'today') { const i = D.days.findIndex(d => d.date === view), j = i + step;
+    if (i < 0 || j < 0 || j >= D.days.length) return; view = D.days[j].date; draw(true); scrollTo(0, 0); }
+  else { const j = TABS.indexOf(tab) + step; if (j < 0 || j >= TABS.length) return; tab = TABS[j]; draw(true); scrollTo(0, 0); }
+}, { passive: true });
 $.addEventListener('change', e => { const id = e.target.dataset.task; if (id) T.store.set('tasks', { ...T.store.get('tasks', {}), [id]: e.target.checked }); });
 addEventListener('online', () => UI.refresh()); addEventListener('offline', () => UI.refresh());

@@ -108,6 +108,8 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 16. One display currency for the whole app, taken from the profile. Convert every price into it, refresh the conversion when the plan is republished, and never show the rate or the source currency.
 17. Local religion and customs are context, not the travellers' practice. Never assume the travellers observe a local fast, holiday or rite, or frame their meals or days around it. A holiday such as Ramadan matters only for opening hours, alcohol, nightlife and crowds.
 18. Professional voice: no names of the travellers, no "X asked for", no personal event labels (birthdays, anniversaries) in the app's text. The app describes places and plans, not the people.
+19. Every place that serves food shows a "must order" line with two or three named dishes, taken from a source you read (a review, a press piece, the menu, a video caption). Where no source names a dish, say so and suggest asking for the house dish. Never invent a dish.
+20. Swipe navigation: a horizontal swipe moves between days on the day screen and between tabs elsewhere, in the reading direction of the app's language (in RTL a swipe to the right goes forward). Swipes that start on a carousel, map or filter row stay with that element.
 
 ### 4.4 Offline
 

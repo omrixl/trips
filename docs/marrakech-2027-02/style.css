@@ -194,3 +194,6 @@ nav button{min-width:58px}
 .now .vote button{color:var(--bg2);border-color:#0002}
 .now .vote button[aria-pressed=true]{color:var(--bg2)}
 .now .way a,.now .book a{color:var(--bg3)}
+.dish{margin:.35em 0;font-size:14px}
+.dish b{font-weight:700}
+main{touch-action:pan-y}
