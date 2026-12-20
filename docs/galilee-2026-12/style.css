@@ -1,0 +1,34 @@
+/* Galilee green, crane season, cream and gold. Keep: RTL, safe areas, 44px touch targets, readable contrast. */
+*{box-sizing:border-box}
+body{margin:0;background:#10251a;color:#f3efe2;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
+a{color:#a8d8a8}
+h1,h2,p{margin:0 0 6px}
+.top,main>header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 4px}
+main>header{padding-top:10px}
+.meta,small{color:#b9c4ae;font-size:.85rem}
+.tag{font-style:normal;font-size:.75rem;border:1px solid #666;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.map{display:block;width:min(100% - 32px,420px);margin:8px auto;background:#183626;border-radius:16px;direction:ltr}
+.map polyline{fill:none;stroke:#666;stroke-width:.8;stroke-dasharray:1.5 1.5}
+.map circle{fill:#eee}
+.map text{font-size:3.6px;font-weight:700;text-anchor:middle;fill:#111}
+.line,.rows{list-style:none;margin:0;padding:0 16px}
+.line li,.rows li,.place,.card{border-top:1px solid #2c4a38;padding:10px 0}
+.rows li{display:flex;justify-content:space-between;gap:12px}
+.place,main>.card{margin:0 16px}
+summary{cursor:pointer;min-height:44px}
+time{font-weight:700;margin-inline-end:8px}
+.pin{font-style:normal;display:inline-block;min-width:1.5em;text-align:center;border-radius:99px;background:#e8c96a;color:#10251a;font-size:.8rem;font-weight:700;margin-inline-end:6px}
+summary small{display:block}
+.past{opacity:.5}
+.now{border-inline-start:3px solid #fff;padding-inline-start:10px}
+.card img{width:100%;max-height:220px;object-fit:cover;border-radius:12px}
+.links,.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.card .links{padding:0}
+.links a,.chips button,.lock button{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid #555;border-radius:99px;background:none;color:inherit;font:inherit;text-decoration:none}
+.links a.go,[aria-pressed=true],.lock button{background:#e8c96a;color:#10251a}
+nav{position:fixed;inset:auto 0 0;display:flex;overflow-x:auto;background:#0a1a12;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 0 56px;min-height:60px;background:none;border:0;color:#999;font:inherit;display:grid;place-items:center}
+nav [aria-current=true]{color:#fff}
+nav span{font-size:.7rem}
+.lock{min-height:100dvh;display:grid;place-content:center;gap:12px;text-align:center;padding:24px}
+.lock input{min-height:48px;font:inherit;text-align:center;border-radius:12px;border:1px solid #555;background:#183626;color:inherit;direction:ltr}
