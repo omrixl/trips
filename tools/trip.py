@@ -43,6 +43,8 @@ def check(d):
         if not (v.get('on') and v.get('src')): err.append(f'{pid}: not verified. Unverified places are not allowed, scheduled or not')
         elif week <= today <= d['trip']['to'] and v['on'] < week: warn.append(f'{pid}: last verified {v["on"]}, verify again (departure is within 7 days)')
         if not p.get('coords'): warn.append(f'{pid}: no coords, it will be missing from the route map')
+        if not (p.get('links') or p.get('book', {}).get('url')): warn.append(f'{pid}: no link of its own (official site or map page)')
+        if not p.get('viral'): warn.append(f'{pid}: no video link. Use a less popular video when no popular reel exists')
     for w in warn: print('warning:', w)
     for e in err: print('ERROR:', e)
     if err: sys.exit(1)

@@ -24,7 +24,7 @@ To change anything in a trip: unpack `data.enc` with the trip code, edit, pack, 
 
 | Key | Content |
 |---|---|
-| `trip` | `title`, `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight) |
+| `trip` | `title`, `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight), `opening` (the opening round's answers, planning section 2.1: `who`, `nights`, `reason`, `lodging`, `budget`, `pace`) |
 | `stays[]` | `name`, `dates`, `address`, `coords`, `url`, `note`, `photo` |
 | `days[]` | `date` (ISO), `short` (weekday letter), `title`, `summary`, `stops[]` |
 | `days[].stops[]` | `t` and `end` (HH:MM, 24h), `place` (id in `places`) or `title` for a stop with no place, `tag`, `route` (mode and minutes from the previous stop), `note` |
@@ -50,13 +50,13 @@ Put files next to `trip.json` in `work/<slug>/` and refer to them by relative pa
 ### 2.4 What `pack` enforces
 
 Errors (pack stops): a stop without a valid time, a stop pointing to an unknown place, any place without `verified.on` and `verified.src`.
-Warnings (resolve or explain): idle gaps above 45 minutes, verification older than 7 days before departure, a place without `coords`.
+Warnings (resolve or explain): idle gaps above 45 minutes, verification older than 7 days before departure, a place without `coords`, a place without a link of its own (`links` or `book.url`), a place without a video (`viral`).
 
 ## 3. Privacy and codes
 
 1. The repo and the site are public. Only encrypted files, the app code and this skill are committed. Before every commit, check that nothing from `work/` and no code is staged.
 2. Encryption: AES-256-GCM, key derived from the code with PBKDF2-SHA256 (250,000 rounds). The same format in `tools/trip.py` and `template/core.js`.
-3. Every trip has its own code, created by `trip.py new`. Give it to the user at once as a full link. It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
+3. Every trip has its own code, created by `trip.py new`. Give it to the user at once as a full link (4.6). It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
 4. The profile lives only in the private repo `omrixl/trips-profile` and needs no code. Never copy it into this repo, and never put profile content in a trip's files beyond what the plan itself shows.
 5. Slugs, folder names and commit messages are public: destination and month only (`lisbon-2027-03`). No names, no trip character.
 
@@ -99,7 +99,7 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 7. Visible state: offline ("everything is saved"), and "updated" when a newer plan arrived.
 8. Phone first: 390 px wide, safe-area padding, touch targets of 44 px, one-hand reach for navigation.
 9. A photo for every place, in every tab where the place appears: today's stops, the day plan, the places list, the choice list, bookings and stays. A place with no photo is not finished.
-10. A reel link for every place (Instagram, preferably one with many likes from a popular creator), next to its map link.
+10. A video link for every place, next to its map link: an Instagram reel with many likes from a popular creator when one exists, otherwise the best video with fewer likes (planning section 3.1). A place shows "no video yet" only when no video of it exists at all.
 11. Getting there: every stop after the first says how to get to it from the previous stop (mode and minutes) with a one-tap directions link from that stop, not only from the phone's position.
 12. A working map at the top of each day: the day's stops on real map tiles when online, with one tap to open the whole day's route in Google Maps. The schematic map is only the offline fallback. Every scheduled place needs coordinates.
 13. Where to book: every place that takes bookings or tickets shows where (official site or booking platform) with a link, in the place card and in the bookings tab.
@@ -128,6 +128,18 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 6. Check every badge, tag and label next to text for a missing space or a run-together word ("מנרההוזמן"). Labels sit in their own element with spacing, never glued to the text before them.
 7. Mixed lines put the Hebrew frame first and the Latin name as a whole unit inside it; never split a Latin name across a line break or around punctuation.
 
+### 4.6 Handing the app to the user
+
+Every message that gives the user the app (a new trip, a new design, a link someone asked for again) carries the full link with the code and the Add to Home Screen steps, together. Never send one without the other. Use this text, with the link filled in:
+
+```
+האפליקציה של הטיול: https://<owner>.github.io/trips/<slug>/#k=<code>
+להוספה למסך הבית באייפון: לפתוח את הקישור ב-Safari, ללחוץ על כפתור השיתוף, לבחור "הוספה למסך הבית" ואז "הוסף".
+אחרי פתיחה אחת עם אינטרנט היא עובדת גם בלי חיבור.
+```
+
+A republish of an existing trip needs no new link: the app on the Home Screen picks up the update by itself. Say so in one line instead.
+
 ## 5. Commands
 
 ```
@@ -148,10 +160,10 @@ Every trip gets its own design. The starter in `template/` is a wireframe and is
 
 Claude: load the `frontend-design` and `cook` skills when they are available and follow them; this section is the summary for agents without them. A worked example of the loop is in the `cook/` folder of github.com/omrixl/milim.
 
-1. **Brief.** One page in `work/<slug>/`: the feeling of this trip (destination, season, who travels, the trip's character), 2 or 3 visual references, a direction with a name, palette, typography, and one signature element where the trip's own data becomes the visual (the day's route, the countdown, the night).
+1. **Brief.** Copy `skill/design-brief.md` to `work/<slug>/brief.md` and fill in its part 1: the feeling of this trip, the local craft with 2 or 3 references, a named direction, palette, typography, and one signature element where the trip's own data becomes the visual. Parts 2 to 4 (the quality bar, the mandatory components, the check before sending) are fixed and apply as written.
 2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a layout pattern from the last three trips.
-3. **Shots.** Static mockups at 390×844 with the trip's real data: today, places, bookings, lock screen. Plus the widget's look.
-4. **Critique rounds.** Render the stills, score them on layout and spacing, light and depth, color, typography and components, detail, interaction. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
+3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, places, choice, bookings, plus the widget's look. The first round already shows every mandatory component in the brief's part 3, so the user never has to ask for one.
+4. **Critique rounds.** Before each round goes out, run the brief's part 4: every component present, every still scored, nothing from the avoid list left. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
 5. **Gate.** Send the stills to the user. Write UI code only after approval.
 6. **Build.** Rewrite `app.js` and `style.css`, keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
 7. **Verify.** Screenshot the real app with real data at phone width, online and offline, and compare with the approved stills.

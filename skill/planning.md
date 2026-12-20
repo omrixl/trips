@@ -9,7 +9,7 @@ The goal is a trip where every hour is worth it: the right places for these trav
 The user gives who travels, the destination and the dates. From that:
 
 1. Pick the **traveler profile** by who travels: `solo`, `couple`, `family` or `group` (profile section 3). The mix of travelers decides the trip more than the destination does.
-2. Note the **trip type**: city break, beach or resort, nature and road trip, or a trip built around an event. Ask if it is not obvious.
+2. Note the **trip type**: city break, beach or resort, nature and road trip, or a trip built around an event. The opening round (2.1) confirms it.
 3. Check what already exists: a folder for this trip in `docs/`, bookings the user mentions, lessons from earlier trips (profile section 6).
 
 The trip type sets the skeleton before any place is chosen:
@@ -25,18 +25,45 @@ The trip type sets the skeleton before any place is chosen:
 
 Ask before researching, in short rounds that are quick to answer on a phone.
 
-1. Each round has at most 4 questions. Offer options to tap (multiple choice, multi-select when answers can combine) and keep free text for what cannot be listed. Use the client's question cards when it has them, numbered questions otherwise.
-2. Never ask what the profile or the user's messages already answer. Confirm an assumption in one line instead.
-3. At most 3 rounds before the first proposals. More questions come later, attached to concrete options.
-4. If the user says to stop asking, continue with profile defaults and list the assumptions you made.
+1. Offer options to tap (multiple choice, multi-select when answers can combine) and keep free text for what cannot be listed. Use the client's question cards when it has them, numbered questions otherwise.
+2. Where only one answer can stand, mark the option you recommend, say why in one line, and show the other options next to it.
+3. Never ask what the profile or the user's messages already answer, outside the opening round. Confirm an assumption in one line instead.
+4. After the opening round, a round has at most 4 questions, and at most 2 rounds come before the first proposals. More questions come later, attached to concrete options.
+5. If the user says to stop asking, continue with profile defaults and list the assumptions you made.
+
+### 2.1 The opening round
+
+Every trip starts with the same six questions, in this order, in one round. Each one comes already filled with a default, so the user only changes what is different this time.
+
+| Question | Answer type | Default |
+|---|---|---|
+| Who travels | Multi-select of the profile's travelers, plus free text for others | The first message, else the last trip |
+| Number of nights | One number | The dates in the first message |
+| Reason for the trip | Multi-select: rest, food, nightlife, culture, shopping, nature, an event, a celebration | The last trip |
+| Type of places | Multi-select: hotel, riad or boutique, design, classic luxury, resort, apartment | The last trip |
+| Budget per night for the stay | One range in the profile's display currency, as 3 or 4 bands to tap | The last trip, else the profile's budget rule |
+| Pace | One of: relaxed, balanced, full | The last trip, else the profile's default day |
+
+1. **Defaults.** Read the previous answers from the profile's "last opening round" block. Mark each default as such ("כמו בטיול הקודם") so the user sees what was assumed.
+2. **One answer only.** For the budget and the pace, recommend one option for this trip with a one-line reason (the destination's prices, who travels, the trip type), and show the others.
+3. **Save.** After the user answers, overwrite the "last opening round" block in the profile with the answers, as section 10 describes. This block holds defaults for the next trip, not lasting preferences, so it is the one trip choice that is saved to the profile.
+4. **Use.** The answers set the traveler profile, the trip type, the lodging search (section 7) and the day shape (section 6). Store them in `trip.opening` in the trip's data.
+
+### 2.2 The rounds after it
 
 | Round | Purpose | Ask about |
 |---|---|---|
-| 1. Frame | Shape of the trip | Trip type and occasion. Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape |
-| 2. This trip | Priorities this time | What matters most now among food and nightlife, shopping, attractions and events, rest. Must-do and must-avoid. Lodging area or type if not booked. Budget exceptions. How to get around |
+| 1. Opening | The fixed frame | The six questions in 2.1 |
+| 2. This trip | Priorities this time | Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape. Must-do and must-avoid. Lodging area if not booked. Budget exceptions beyond the stay. How to get around |
 | 3. Profile | What only this profile needs | The questions listed for the profile in profile section 3 |
 | 4. Shortlist | React to real options | After research: the best candidates per category, each with its score and one line of why. The user keeps, drops, or marks must |
 | 5. Approvals | Before money or code | Each booking (section 8). The design stills (technical section 6) |
+
+### 2.3 When the user sends a list of places
+
+1. Before anything else, check that every place on the list has a working link of its own: the official site or map page, and the reel or video if the user sent one. Name, in one line, each place that has none or whose link does not open, and find the link yourself before moving on.
+2. A link the user sent wins over one you found. Keep it in the place's `viral` or `links`.
+3. Then verify each place (section 4) as usual. A place from the user's list still enters the plan only after it passes the gate.
 
 ## 3. Research
 
@@ -54,6 +81,7 @@ This is an active search, not a side effect. Do it for every trip, in every cate
 4. Then test the hype against quality, because "great for photos, average food" disqualifies a place: a strong rating with many reviews, a respected guide or critic, and the recent low reviews read for "overrated", "tourist trap", "long wait".
 5. Record the best link in the place's `viral` field, and say in `why` what exactly the viral thing is: the dish, the room, the show.
 6. If you cannot open the platforms, use web search to find the videos and the articles that embed them, or ask the user for a browser session. Never label a place viral without a link that shows it.
+7. **Every place gets a video.** Prefer an Instagram reel with many likes from a popular creator. When none exists, use the best video you can find, with fewer likes, on Instagram, TikTok or YouTube, from a creator or the place's own account. Never leave `viral` empty because no popular reel exists. Only when no video of the place exists at all, leave it empty and say so to the user.
 
 ### 3.2 Where to look
 
@@ -129,7 +157,7 @@ Verify again 7 days before departure, the day before, and every morning of the t
 
 The profile is a living file. Update it whenever the user tells you something lasting about the travelers, in any conversation, not only after a trip.
 
-1. **What counts.** A lasting like or dislike, a new default, a changed fact, a correction to an item marked (initial). The test: will it still be true on the next trip? A choice made for this trip only stays in the trip and does not touch the profile.
+1. **What counts.** A lasting like or dislike, a new default, a changed fact, a correction to an item marked (initial). The test: will it still be true on the next trip? A choice made for this trip only stays in the trip and does not touch the profile. The one exception is the "last opening round" block (2.1), which is overwritten with every trip's opening answers.
 2. **Only what the user said.** Never save your own conclusion as a preference. If you cannot tell whether it is lasting, ask in one line: "לשמור את זה כהעדפה קבועה?"
 3. **Where.** Edit the matching rule in the profile in place. Replace a rule that changed instead of adding an exception next to it, and remove "(initial)" from an item the user confirmed or corrected. Trip lessons go to profile section 6 with the date.
 4. **How.** The profile is `profile.md` in the private repo `omrixl/trips-profile`. Pull it, edit the file in place, commit as `profile: update` with no detail, push. No code is needed. Never copy the profile into the public `omrixl/trips` repo. Do it in the same session and tell the user in one line what was saved.
