@@ -52,6 +52,8 @@ Put files next to `trip.json` in `work/<slug>/` and refer to them by relative pa
 Errors (pack stops): a stop without a valid time, a stop pointing to an unknown place, any place without `verified.on` and `verified.src`.
 Warnings (resolve or explain): idle gaps above 45 minutes, verification older than 7 days before departure, a place without `coords`, a place without a link of its own (`links` or `book.url`), a place without a video (`viral`).
 
+Before every pack, run a contradiction check by hand and resolve or flag each hit to the user: stop times against booking times (check-in, check-out, workshop slots), a stop or place marked booked against the open tasks list, checkout against the morning's stops, and any stop whose food, tickets or transport source is unnamed. When something gets booked, remove its task in the same update; a closed task never stays as noise.
+
 ## 3. Privacy and codes
 
 1. The repo and the site are public. Only encrypted files, the app code and this skill are committed. Before every commit, check that nothing from `work/` and no code is staged.
@@ -91,10 +93,10 @@ Warnings (resolve or explain): idle gaps above 45 minutes, verification older th
 ### 4.3 What every trip app must do
 
 1. Lock screen that accepts the code; with the code in the link it opens directly.
-2. Open on today, scrolled to the stop happening now, with now and next marked. Before the trip: the first day and a countdown. After: the last day.
+2. Open on today, scrolled to the stop happening now, with now and next marked. Before the trip: the first day and a countdown. After: the last day. The current stop is one large open "now" card at the top: what now, when to leave, one big navigate button; the rest stays folded. Show time sense: time left in this stop, drive time, leave-by time.
 3. Daily plan by hours and areas, with travel between stops.
 4. Route map of the day (4.4) and, for every place, one tap to navigation and one to its map page.
-5. The long list of places with filters by kind, sorted by fit, showing which are scheduled.
+5. The long list of places with filters by kind, sorted by fit, showing which are scheduled. The active filter chip is visibly highlighted.
 6. Bookings with their documents, the stays, and the open tasks.
 7. Visible state: offline ("everything is saved"), and "updated" when a newer plan arrived.
 8. Phone first: 390 px wide, safe-area padding, touch targets of 44 px, one-hand reach for navigation.
@@ -151,6 +153,8 @@ git add docs/<slug> && git commit -m "<slug>: update" && git push   # publish; u
 ```
 
 Needs Python 3 with `cryptography`. Test before pushing: `python3 -m http.server --directory docs`, open `http://localhost:8000/<slug>/#k=<code>&at=2027-03-05T21:30` (the `at` part sets the clock), at phone width, then again with the network off.
+
+After every publish, verify the live public link, not only the local build: open it, confirm it serves the new version, the code in the link unlocks it, the lock screen shows without the code, and days, places filters and bookings views all render at phone width. A successful push is not proof the public link updated. Report what was actually checked.
 
 One-time repo setup by the owner: create the public repo, then Settings → Pages → Deploy from branch `main`, folder `/docs`.
 
