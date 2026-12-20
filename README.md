@@ -31,7 +31,7 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 2. **Nothing private in plain text.** This repo is public. Trip data and documents exist here only encrypted. The profile is not here at all: it lives in the private repo `omrixl/trips-profile`. Plain copies live in `work/` (git-ignored) or with the user. Codes are never committed.
 3. **Ask before acting.** Every booking, payment or message sent in the user's name needs the user's approval for that specific action.
 4. **Hebrew, right to left.** Everything the user reads (questions, plan, app) is in Hebrew and follows the text rules in `skill/technical.md` section 4.5.
-5. **One design per trip.** Every app gets its own design, approved by the user as stills before any UI code is written.
+5. **One design per trip.** Every app keeps the shared interface and gets its own theme from the destination and the occasion (`skill/design-brief.md`), approved by the user as stills before any UI code is written.
 
 ## 3. What is where
 
@@ -39,7 +39,7 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 README.md             this file
 skill/planning.md     how to plan a trip (method, public and generic)
 skill/technical.md    how the system works: data, encryption, app, publishing, widget, daily check, design
-skill/design-brief.md the ready design brief: quality bar and mandatory components, copied for every trip
+skill/design-brief.md how to design an app: the fixed interface (from the Marrakech app) and a theme from the destination and occasion
 template/             app skeleton copied for every new trip (engine + plain starter UI + example data)
 tools/trip.py         new / unpack / pack
 docs/<slug>/          one published app per trip, served by GitHub Pages at https://<owner>.github.io/trips/<slug>/

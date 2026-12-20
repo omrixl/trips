@@ -160,12 +160,12 @@ Every trip gets its own design. The starter in `template/` is a wireframe and is
 
 Claude: load the `frontend-design` and `cook` skills when they are available and follow them; this section is the summary for agents without them. A worked example of the loop is in the `cook/` folder of github.com/omrixl/milim.
 
-1. **Brief.** Copy `skill/design-brief.md` to `work/<slug>/brief.md` and fill in its part 1: the feeling of this trip, the local craft with 2 or 3 references, a named direction, palette, typography, and one signature element where the trip's own data becomes the visual. Parts 2 to 4 (the quality bar, the mandatory components, the check before sending) are fixed and apply as written.
-2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a layout pattern from the last three trips.
+1. **Brief.** Read `skill/design-brief.md` in full. The interface is fixed and comes from the Marrakech app (its part 1); the theme is new and comes from the destination and the occasion (its parts 2 and 3). Copy it to `work/<slug>/brief.md` and fill in its part 4. Its parts 5 to 7 (the quality bar, the mandatory components, the check before sending) apply as written.
+2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a motif from the last three trips. The interface layout is shared on purpose and is not a repeat.
 3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, places, choice, bookings, plus the widget's look. The first round already shows every mandatory component in the brief's part 3, so the user never has to ask for one.
 4. **Critique rounds.** Before each round goes out, run the brief's part 4: every component present, every still scored, nothing from the avoid list left. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
 5. **Gate.** Send the stills to the user. Write UI code only after approval.
-6. **Build.** Rewrite `app.js` and `style.css`, keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
+6. **Build.** Start `app.js` and `style.css` from `docs/marrakech-2027-02/` and replace its theme with this trip's, as the brief's part 1 says. Keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
 7. **Verify.** Screenshot the real app with real data at phone width, online and offline, and compare with the approved stills.
 
 ### 6.1 Design log
