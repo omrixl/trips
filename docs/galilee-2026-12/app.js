@@ -25,7 +25,7 @@ function card(p) {   // one place: used inside a stop and in the places list
     <p>${h(p.why)}</p><p class="meta">${[p.kind, p.area, p.price, p.hours].filter(Boolean).map(h).join(' · ')}</p>
     ${p.kids ? `<p class="meta">ילדים: ${h(p.kids)}</p>` : ''}
     ${s == null ? '' : `<details><summary>התאמה ${s}/100</summary><p class="meta">${Object.entries(p.score).map(([k, v]) => h(k) + ' ' + v).join(' · ')}</p></details>`}
-    <p class="links">${a('ניווט', T.goUrl(p), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p></div>`;
+    <p class="links">${a('ניווט', T.goUrl(p, 'driving'), 'go')}${a('במפה', T.mapUrl(p))}${a(b.status || 'הזמנה', b.url)}${a('למה ויראלי', p.viral)}${(p.links || []).map(l => a(l[0], l[1])).join('')}</p></div>`;
 }
 
 function dayView(day) {
@@ -53,7 +53,7 @@ function placesView() {   // the long list: every verified option, filtered by k
 function infoView() {
   const done = T.store.get('tasks', {});
   return `<header><h2>הזמנות ומסמכים</h2></header>
-    ${(D.stays || []).map(s => `<div class="card"><b>${h(s.name)}</b><p class="meta">${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</p><p class="links">${a('ניווט', T.goUrl(s), 'go')}${a('אתר', s.url)}</p></div>`).join('')}
+    ${(D.stays || []).map(s => `<div class="card"><b>${h(s.name)}</b><p class="meta">${[s.dates, s.address, s.note].filter(Boolean).map(h).join(' · ')}</p><p class="links">${a('ניווט', T.goUrl(s, 'driving'), 'go')}${a('אתר', s.url)}</p></div>`).join('')}
     <ul class="rows">${(D.bookings || []).map(b => `<li><span><b>${h(b.what)}</b> ${h(b.when)}${b.ref ? ' · ' + h(b.ref) : ''}</span>${a('מסמך', T.blob(b.doc))}</li>`).join('')}</ul>
     <h2>נשאר לסגור</h2><ul class="rows">${(D.tasks || []).map(t => `<li><label><input type="checkbox" data-task="${esc(t.id)}" ${done[t.id] ? 'checked' : ''}> ${h(t.text)}</label></li>`).join('')}</ul>
     <p class="links">${(D.sources || []).map(l => a(l[0], l[1])).join('')}</p>`;
