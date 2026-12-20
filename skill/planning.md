@@ -19,6 +19,7 @@ The trip type sets the skeleton before any place is chosen:
 | City break | One or two areas a day on foot, the hotel central enough for the midday rest, evenings by taxi |
 | Beach or resort | The resort is most of the trip: choose it first. One outing a day at most, the rest is pool and sea, and say so in the plan |
 | Nature and road trip | Bases and driving legs first, short and realistic. A rental car, offline maps, and something booked at the end of every leg |
+| One base, outings from it | The base first, chosen for short drives to the trip's anchors. Every outing is at most about one hour each way (5.5) |
 | Around an event | The event is the anchor: tickets verified first, arrival with a buffer, the other days built around it |
 
 ## 2. Interview
@@ -119,12 +120,13 @@ Verify again 7 days before departure, the day before, and every morning of the t
 2. Apply the profile's disqualifiers before scoring. A disqualified place is dropped, however popular.
 3. Keep every verified place that is worth a visit in the list, also when it is not scheduled. Scheduled places are the best fit per slot; the rest are the alternatives the user filters in the app.
 4. Respect the profile's budget rule when choosing what to schedule.
+5. **Distance counts.** Travel time is a cost, so weigh it in every choice, from the base or from the previous stop. Between two places of similar fit, the closer one wins clearly: a place 10 minutes away is far more relevant than one 70 minutes away. On a trip with one base and outings from it, an outing is at most about one hour each way. Going farther is only for a truly unique site, one with no near equal in the region. When you schedule one, say in its `why` what makes it worth the drive and give the drive time.
 
 ## 6. Building the days
 
 1. Start from the profile's default day shape. A day built around a park, an event or a day trip gets its own shape: say so in the day's summary.
 2. Place the anchors first: flights, bookings, tickets, events.
-3. Group by geography. One area per half day, stops ordered so the route never doubles back. Write the real travel time and mode between stops in `route`.
+3. Group by geography. One area per half day, stops ordered so the route never doubles back, and the total travel time of the day as short as the plan allows (5.5). Write the real travel time and mode between stops in `route`.
 4. No dead time. Every gap longer than about 30 minutes gets a nearby stop from the list. `trip.py pack` warns on gaps above 45 minutes: resolve each warning or explain it.
 5. Check every stop against opening hours at the hour it is planned, including midday closures and last entry.
 6. Every reserved dinner has a verified backup. Every outdoor block has an indoor alternative in the list.
