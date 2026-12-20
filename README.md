@@ -39,6 +39,7 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 README.md             this file
 skill/planning.md     how to plan a trip (method, public and generic)
 skill/technical.md    how the system works: data, encryption, app, publishing, widget, daily check, design
+skill/design-brief.md the ready design brief: quality bar and mandatory components, copied for every trip
 template/             app skeleton copied for every new trip (engine + plain starter UI + example data)
 tools/trip.py         new / unpack / pack
 docs/<slug>/          one published app per trip, served by GitHub Pages at https://<owner>.github.io/trips/<slug>/
