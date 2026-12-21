@@ -3,7 +3,9 @@
 
   trip.py new <slug>                      copy template/ to docs/<slug>/ and print a fresh code
   trip.py unpack <file.enc> <code> <dir>  decrypt into <dir>/ (trip.json + photos, documents)
-  trip.py pack <dir> <code> <file.enc>    check the plan, encrypt, refresh sw.js next to <file.enc>
+  trip.py pack <dir> <code> <file.enc> [--draft]
+                                          check the plan, encrypt, refresh sw.js next to <file.enc>, print the summary.
+                                          --draft: work in progress; the ready checks (photos, videos, dishes, design) only warn
 
 Unpack only into work/ (git-ignored). Plain trip data never goes into git. Needs: pip install cryptography
 """
@@ -25,12 +27,25 @@ def unpack(enc, code, out):
         os.makedirs(out, exist_ok=True); json.dump(data, open(os.path.join(out, 'trip.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('unpacked to', out)
 
-def check(d):
-    """The rules a machine can enforce. Errors stop the pack; warnings are for the agent to resolve or explain."""
-    err, warn, places, today = [], [], d.get('places', {}), datetime.date.today().isoformat()
-    week = (datetime.date.fromisoformat(d['trip']['from']) - datetime.timedelta(days=7)).isoformat()
-    for day in d['days']:
-        last = None
+FOOD = {'מסעדה', 'קפה'}
+LIMIT = {'family': 120}   # minutes of driving a day before a warning; the first and last day get 60 more for the way there and back
+TRAVEL = re.compile(r'^נסיעה')
+
+def drive(s):
+    """Minutes of travel into this stop: the stop's `min`, else the first number of minutes in `route`."""
+    if isinstance(s.get('min'), (int, float)): return int(s['min'])
+    m = re.search(r'(\d+)\s*(?:דק|min)', s.get('route') or '')
+    return int(m.group(1)) if m else 0
+
+def check(d, app=None, draft=False):
+    """The rules a machine can enforce. Errors stop the pack. Ready errors stop a full pack and are warnings in a draft.
+    Warnings are for the agent to resolve or explain. Returns the summary the agent sends the user (technical 5.1)."""
+    err, ready, warn, places, today = [], [], [], d.get('places', {}), datetime.date.today().isoformat()
+    t = d['trip']; week = (datetime.date.fromisoformat(t['from']) - datetime.timedelta(days=7)).isoformat()
+    soon = week <= today <= t['to']
+    sched, drives = set(), []
+    for i, day in enumerate(d['days']):
+        last, total = None, 0
         for s in day['stops']:
             where = f"{day['date']} {s.get('t')} {s.get('title') or s.get('place')}"
             a, b = mins(s.get('t')), mins(s.get('end'))
@@ -38,22 +53,47 @@ def check(d):
             if last is not None and a is not None and a - last > 45: warn.append(f'{where}: {a - last} idle minutes before this stop')
             last = b   # no end time, no check
             if 'place' in s and s['place'] not in places: err.append(f'{where}: unknown place id')
+            if s.get('place'): sched.add(s['place'])
+            for o in s.get('options', []):
+                if o not in places: err.append(f'{where}: unknown place id {o} in options')
+            if len(s.get('options', [])) > 2: warn.append(f'{where}: {len(s["options"])} alternatives. Choose: one backup, two at most (planning 6.6)')
+            if not s.get('place') and TRAVEL.match(s.get('title') or ''): warn.append(f'{where}: travel is not a stop. Put mode and minutes in the next stop\'s route (planning 6.3)')
+            if soon and s.get('tag') == 'צריך להזמין': warn.append(f'{where}: still not booked a week before departure. Book it or switch to its backup (planning 8.6)')
+            total += drive(s)
+        drives.append((day['date'], total))
+        cap = LIMIT.get(t.get('profile'))
+        if cap and total > cap + (60 if i in (0, len(d['days']) - 1) else 0): warn.append(f"{day['date']}: about {total} minutes of driving, above the family limit (planning 6.10)")
     for pid, p in places.items():
         v = p.get('verified', {})
         if not (v.get('on') and v.get('src')): err.append(f'{pid}: not verified. Unverified places are not allowed, scheduled or not')
-        elif week <= today <= d['trip']['to'] and v['on'] < week: warn.append(f'{pid}: last verified {v["on"]}, verify again (departure is within 7 days)')
-        if not p.get('coords'): warn.append(f'{pid}: no coords, it will be missing from the route map')
-        if not (p.get('links') or p.get('book', {}).get('url')): warn.append(f'{pid}: no link of its own (official site or map page)')
-        if not p.get('viral'): warn.append(f'{pid}: no video link. Use a less popular video when no popular reel exists')
-    for w in warn: print('warning:', w)
-    for e in err: print('ERROR:', e)
-    if err: sys.exit(1)
+        elif soon and v['on'] < week: warn.append(f'{pid}: last verified {v["on"]}, verify again (departure is within 7 days)')
+        if not p.get('coords'): (err if pid in sched else warn).append(f'{pid}: no coords, it will be missing from the route map')
+        if not p.get('photo'): ready.append(f'{pid}: no photo (technical 4.3.9)')
+        if not (p.get('links') or p.get('book', {}).get('url')): ready.append(f'{pid}: no link of its own, official site or map page (planning 2.3)')
+        if not p.get('viral') and not p.get('viral_none'): ready.append(f'{pid}: no video. Use a less popular one, or set viral_none to what you searched (planning 3.1.8)')
+        if p.get('kind') in FOOD and not p.get('dishes'): ready.append(f'{pid}: serves food but has no dishes (technical 4.3.19)')
+    if app:
+        for f, mark in (('app.js', 'Starter UI'), ('style.css', 'STARTER THEME')):
+            path = os.path.join(app, f)
+            if os.path.exists(path) and mark in open(path, encoding='utf-8').read(): ready.append(f'{f}: still the starter look. Design this trip (technical 6)')
+    for w in warn + (ready if draft else []): print('warning:', w)
+    for e in err + ([] if draft else ready): print('ERROR:', e)
+    if err or (ready and not draft): sys.exit(1)
+    n = len(places); has = lambda k: sum(1 for p in places.values() if p.get(k))
+    food = [p for p in places.values() if p.get('kind') in FOOD]
+    return '\n'.join([
+        'סיכום לפני מסירה' + (' (טיוטה, עוד לא מוכן למסירה)' if draft else ''),
+        f'מקומות: {n}, מתוכם {len(sched)} בתוכנית',
+        f'תמונות: {has("photo")}/{n} · סרטונים: {has("viral")}/{n} · מנות חובה: {sum(1 for p in food if p.get("dishes"))}/{len(food)}',
+        'נהיגה: ' + ' · '.join(f'{x[8:10]}.{x[5:7]} {m} דק׳' for x, m in drives),
+        f'עוד לא הוזמן: {sum(1 for day in d["days"] for s in day["stops"] if s.get("tag") == "צריך להזמין")} · משימות פתוחות: {len(d.get("tasks", []))}',
+        f'אזהרות: {len(warn) + (len(ready) if draft else 0)}'])
 
-def pack(src, code, enc):
-    tj, data, blobs, body = os.path.join(src, 'trip.json'), {}, {}, b''
+def pack(src, code, enc, *flags):
+    tj, data, blobs, body, summary = os.path.join(src, 'trip.json'), {}, {}, b'', ''
     if os.path.exists(tj):
         data = json.load(open(tj, encoding='utf-8'))
-        if 'days' in data: check(data)
+        if 'days' in data: summary = check(data, os.path.dirname(os.path.abspath(enc)), '--draft' in flags)
     for root, _, files in sorted(os.walk(src)):
         for f in sorted(files):
             path = os.path.join(root, f); name = os.path.relpath(path, src).replace(os.sep, '/')
@@ -67,6 +107,7 @@ def pack(src, code, enc):
     ct = AESGCM(key(code, salt, ITER)).encrypt(iv, struct.pack('>I', len(j)) + j + body, None)
     open(enc, 'wb').write(struct.pack('>I', len(head)) + head + ct)
     print(f'packed {enc}: {len(ct) // 1024 + 1} KB, {len(blobs)} files')
+    if summary: print(summary)
     app = os.path.dirname(os.path.abspath(enc)); sw = os.path.join(app, 'sw.js')
     if os.path.exists(sw):   # the offline file list and its version follow the folder, so every publish reaches the phone
         files = sorted(os.path.relpath(os.path.join(r, f), app).replace(os.sep, '/') for r, _, fs in os.walk(app) for f in fs if f != 'sw.js' and not f.startswith('.'))

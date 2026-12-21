@@ -9,11 +9,11 @@ So an agent never designs the interface from scratch, and never ships a theme th
 
 ## 1. The interface (fixed, from the Marrakech app)
 
-Start the code from `docs/marrakech-2027-02/app.js` and `style.css`: keep the structure, the components and the behavior, and replace the theme (colors, fonts, ornaments, icons, frames, texts tied to Marrakech). Do not start from the plain starter in `template/`.
+`template/` holds this interface with a neutral placeholder theme, and `trip.py new` copies it into every trip. Keep the structure, the components and the behavior, and replace the theme (colors, fonts, motif, band, mark, icons, frames). The reference for a finished theme is `docs/marrakech-2027-02/`.
 
 ### 1.1 Navigation
 
-1. A floating pill bar at the bottom, within thumb reach, with five tabs in this order (right to left): **היום**, **מלון**, **מקומות**, **בחירה**, **הזמנות**. Each tab has an icon and a one-word label. The current tab is marked with the accent.
+1. A floating pill bar at the bottom, within thumb reach, with five tabs in this order (right to left): **היום**, **לינה**, **מקומות**, **בחירה**, **הזמנות**. Each tab has an icon and a one-word label. The current tab is marked with the accent.
 2. A horizontal swipe moves between days on the Today tab and between tabs elsewhere (technical 4.3.20).
 3. The app opens on Today, scrolled to the stop happening now.
 
@@ -24,7 +24,8 @@ Start the code from `docs/marrakech-2027-02/app.js` and `style.css`: keep the st
 | Hero | About 230 px high. The destination's name in Hebrew, large and heavy, with the name in the local script under it when the local script is not Latin (مراكش). The dates. Chips: a countdown before the trip ("12 ימים לטיסה"), day N of M during it, a local holiday or season, and the status chips (offline, updated). The theme's main motif fills the background |
 | Divider band | A thin ornamental band, about 14 px, drawn from the theme's motif. It separates the header from the content on every tab |
 | Day strip | One button per day: the date number large, the weekday letter small. The current day is marked. It scrolls sideways |
-| Day head | The day's title and its one-line summary |
+| Now card | During the trip, on today: the stop happening now, or the next one, large and open, with its photo, the time left or the time to leave, and one big navigate button (technical 4.3.2) |
+| Day head | The day's title, its one-line summary and the day's total travel time |
 | Sun and weather | One compact line: sunrise, sunset, time left to sunset during the day, and the forecast or the month's average, labeled |
 | Day map | Google Maps of the day's stops, with "the whole route" opening the full route. The drawn map is the offline fallback |
 | Timeline | One row per stop: the time and end time in a column, a small round photo, a numbered pin, the name, the tags (עכשיו, הבא, מאושר and the rest), the travel line. The row of now is open and highlighted; past rows are dimmed. A tap opens the stop: "איך מגיעים" with a directions link from the previous stop, the note, and the place card |
@@ -37,7 +38,7 @@ The same card everywhere a place opens, in this order: a large photo, `why` in o
 
 | Tab | What it shows |
 |---|---|
-| מלון | A sideways carousel of the hotel options, one large framed photo each, a hotel or room toggle on the photo, three stats (price per night, room, bath), facts (area, breakfast, cancellation, rating), a folded facilities list, pros and cons side by side, links, and dots under the carousel. Then what was dropped and why, then the booked stay. It reads `hotels` in the trip data (`note`, `options`, `dropped`), with the fields the Marrakech app uses |
+| לינה | While the stay is not booked: a sideways carousel of the hotel options, one large framed photo each, a hotel or room toggle on the photo, three stats (price per night, room, bath), facts (area, breakfast, cancellation, rating), a folded facilities list, pros and cons side by side, links, and dots under the carousel. Then what was dropped and why, then the booked stay. It reads `hotels` in the trip data (`note`, `options`, `dropped`), with the fields the Marrakech app uses |
 | מקומות | A title with the count, kind filters as chips, and the list sorted by fit: thumbnail, name, which day it is planned or "עוד לא בתוכנית", fit. A tap opens the place card |
 | בחירה | All places to decide on together, sorted by the number of Google reviews: photo, name, rating and review count, `why`, dishes, booking, planned day, links (Google Maps, video, booking), and the in or out control. Filters by decision with counts |
 | הזמנות | Bookings with their documents, "מה מזמינים ואיפה" for every planned place that takes bookings, the open tasks as checkboxes, and the sources |
@@ -168,8 +169,8 @@ Every one of these appears in the first set of stills, with real data. A round t
 | # | Component | On which still |
 |---|---|---|
 | 1 | Lock screen with the code field | Lock |
-| 2 | Today: now and next marked, countdown before the trip | Today |
-| 3 | Day plan by hours with areas | Today |
+| 2 | Today: the now card, now and next marked, countdown before the trip | Today |
+| 3 | Day plan by hours with areas, travel inside each stop's row, the day's travel total | Today |
 | 4 | "איך מגיעים" per stop: mode, minutes, directions link from the previous stop | Today |
 | 5 | Day map with "the whole route" | Today |
 | 6 | Sunrise, sunset and weather in one compact line | Today |

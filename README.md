@@ -11,7 +11,7 @@ Give the agent three things: who travels, where, and when. It interviews in shor
 2. Get the family profile (tastes, people, defaults). It is private and kept in plain text in the separate private repo `omrixl/trips-profile`, file `profile.md`. It is never in this public repo.
    1. Read `profile.md` from the private repo with the GitHub access you have (for example clone `https://github.com/omrixl/trips-profile`). No code is needed.
    2. If you cannot reach the private repo, ask the user to paste the profile text. Do not plan without it.
-3. Read `skill/technical.md` when you reach the build stage, or when the user asks to change an existing trip.
+3. Read `skill/technical.md` and `skill/design-brief.md` when you reach the build stage, or when the user asks to change an existing trip.
 4. Work within what you can actually do:
 
 | You can | Your part |
@@ -32,6 +32,7 @@ If you cannot do a stage, finish yours, give the user the files (`trip.json`, op
 3. **Ask before acting.** Every booking, payment or message sent in the user's name needs the user's approval for that specific action.
 4. **Hebrew, right to left.** Everything the user reads (questions, plan, app) is in Hebrew and follows the text rules in `skill/technical.md` section 4.5.
 5. **One design per trip.** Every app keeps the shared interface and gets its own theme from the destination and the occasion (`skill/design-brief.md`), approved by the user as stills before any UI code is written.
+6. **Handed over only when ready.** The user gets the app only after a full `trip.py pack` passes, the live link was checked, and the handover summary goes with the link (`skill/technical.md` section 5.1). A draft is never presented as done.
 
 ## 3. What is where
 
@@ -40,7 +41,7 @@ README.md             this file
 skill/planning.md     how to plan a trip (method, public and generic)
 skill/technical.md    how the system works: data, encryption, app, publishing, widget, daily check, design
 skill/design-brief.md how to design an app: the fixed interface (from the Marrakech app) and a theme from the destination and occasion
-template/             app skeleton copied for every new trip (engine + plain starter UI + example data)
+template/             copied for every new trip: the engine, the Marrakech interface with a placeholder theme, example data
 tools/trip.py         new / unpack / pack
 docs/<slug>/          one published app per trip, served by GitHub Pages at https://<owner>.github.io/trips/<slug>/
 work/                 plain working copies, never committed
