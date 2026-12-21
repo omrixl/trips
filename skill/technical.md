@@ -45,7 +45,7 @@ Shown to the user as is, so keep it consistent.
 ### 2.3 Files in the pack
 
 Put files next to `trip.json` in `work/<slug>/` and refer to them by relative path.
-1. `photos/…`: one per place, at most 1600 px wide and about 300 KB. Pack photos by default: they work offline from the first open and no other site can block them. A place's `photo` may instead be an `https` address, which the app saves on first open, but some sites refuse to be shown elsewhere, so check it renders in the live app. Use only photos you may use, and keep the credit in `links`.
+1. `photos/…`: every place and stay has one real photo of the place itself, at most 1600 px wide and about 300 KB. A place without a photo is not finished. Pack photos by default: they work offline from the first open and no other site can block them. A place's `photo` may instead be an `https` address, which the app saves on first open, but some sites refuse to be shown elsewhere, so check it renders in the live app. Use only photos you may use, and keep the credit in `links`.
 2. `docs/…`: flight tickets, hotel and restaurant confirmations, entry tickets. Save them as PNG or JPG images (one per page). A PDF may fail to open offline inside a Home Screen app.
 
 ### 2.4 What `pack` enforces
@@ -106,8 +106,8 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 6. Bookings with their documents, the stays, and the open tasks.
 7. Visible state: offline ("everything is saved"), and "updated" when a newer plan arrived.
 8. Phone first: 390 px wide, safe-area padding, touch targets of 44 px, one-hand reach for navigation.
-9. A photo for every place, in every tab where the place appears: today's stops, the day plan, the places list, the choice list, bookings and stays. A place with no photo is not finished.
-10. A video link for every place, next to its map link: an Instagram reel with many likes from a popular creator when one exists, otherwise the best video with fewer likes (planning section 3.1). A place shows "no video yet" only when no video of it exists at all.
+9. The place's photo (2.3) in every tab where the place appears: today's stops, the day plan, the places list, the choice list, bookings and stays.
+10. The place's video (`viral`, planning 3.1.8) next to its map link, labeled לרילז or לסרטון. "אין סרטון" shows only for a place with `viral_none`.
 11. Getting there: every stop after the first says how to get to it from the previous stop (mode and minutes) with a one-tap directions link from that stop, not only from the phone's position.
 12. A working map at the top of each day: the day's stops on real map tiles when online, with one tap to open the whole day's route in Google Maps. The schematic map is only the offline fallback. Every scheduled place needs coordinates.
 13. Where to book: every place that takes bookings or tickets shows where (official site or booking platform) with a link, in the place card and in the bookings tab.
@@ -116,8 +116,9 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 16. One display currency for the whole app, taken from the profile. Convert every price into it, refresh the conversion when the plan is republished, and never show the rate or the source currency.
 17. Local religion and customs are context, not the travellers' practice. Never assume the travellers observe a local fast, holiday or rite, or frame their meals or days around it. A holiday such as Ramadan matters only for opening hours, alcohol, nightlife and crowds.
 18. Professional voice: no names of the travellers, no "X asked for", no personal event labels (birthdays, anniversaries) in the app's text. The app describes places and plans, not the people.
-19. Every place that serves food shows a "must order" line with two or three named dishes, taken from a source you read (a review, a press piece, the menu, a video caption). Where no source names a dish, say so and suggest asking for the house dish. Never invent a dish.
+19. Every place that serves food shows its `dishes` (planning 3.2) as a "מנות חובה" line.
 20. Swipe navigation: a horizontal swipe moves between days on the day screen and between tabs elsewhere, in the reading direction of the app's language (in RTL a swipe to the right goes forward). Swipes that start on a carousel, map or filter row stay with that element.
+21. The לינה tab: the booked stay with its photo, check-in and check-out; while the stay is not booked, the hotel options carousel (design-brief 1.4).
 
 ### 4.4 Offline
 
@@ -180,7 +181,7 @@ Claude: load the `frontend-design` and `cook` skills when they are available and
 
 1. **Brief.** Read `skill/design-brief.md` in full. The interface is fixed and comes from the Marrakech app (its part 1); the theme is new and comes from the destination and the occasion (its parts 2 and 3). Copy it to `work/<slug>/brief.md` and fill in its part 4. Its parts 5 to 7 (the quality bar, the mandatory components, the check before sending) apply as written.
 2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a motif from the last three trips. The interface layout is shared on purpose and is not a repeat.
-3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, places, choice, bookings, plus the widget's look. The first round already shows every mandatory component in the brief's part 6, so the user never has to ask for one.
+3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, מקומות, בחירה, לינה, הזמנות, plus the widget's look. The first round already shows every item of 4.3 where the brief's part 6 puts it.
 4. **Critique rounds.** Before each round goes out, run the brief's part 7: every component present, the structure and theme checked, every still scored, nothing from the avoid list left. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
 5. **Gate.** Send the stills to the user. Write UI code only after approval.
 6. **Build.** `trip.py new` already copied the interface from `template/`. Replace the placeholder theme with the approved one (motif, band, mark, colors, frames, fonts) and delete the two marker comments. Keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).

@@ -68,10 +68,12 @@ def check(d, app=None, draft=False):
         if not (v.get('on') and v.get('src')): err.append(f'{pid}: not verified. Unverified places are not allowed, scheduled or not')
         elif soon and v['on'] < week: warn.append(f'{pid}: last verified {v["on"]}, verify again (departure is within 7 days)')
         if not p.get('coords'): (err if pid in sched else warn).append(f'{pid}: no coords, it will be missing from the route map')
-        if not p.get('photo'): ready.append(f'{pid}: no photo (technical 4.3.9)')
+        if not p.get('photo'): ready.append(f'{pid}: no photo (technical 2.3)')
         if not (p.get('links') or p.get('book', {}).get('url')): ready.append(f'{pid}: no link of its own, official site or map page (planning 2.3)')
         if not p.get('viral') and not p.get('viral_none'): ready.append(f'{pid}: no video. Use a less popular one, or set viral_none to what you searched (planning 3.1.8)')
-        if p.get('kind') in FOOD and not p.get('dishes'): ready.append(f'{pid}: serves food but has no dishes (technical 4.3.19)')
+        if p.get('kind') in FOOD and not p.get('dishes'): ready.append(f'{pid}: serves food but has no dishes (planning 3.2)')
+    per = 8 if t.get('profile') == 'family' else 12
+    if len(places) > per * len(d['days']): warn.append(f"{len(places)} places for {len(d['days'])} days, above about {per} a day. Keep the list short and the plan decided (planning 3)")
     if app:
         for f, mark in (('app.js', 'Starter UI'), ('style.css', 'STARTER THEME')):
             path = os.path.join(app, f)

@@ -74,7 +74,7 @@ Write the answer as a direction with a name and one sentence ("Mashrabiya at nig
 | Divider band | A simplified strip of the same motif |
 | Photo frame | A shape from the local architecture for the large photos (an arch, a gable, a gilded frame, a round window). Small thumbnails stay round or rounded squares |
 | Icons | The five tab icons in one line weight, each with a small touch of the motif where it fits |
-| Imagery | Real photos of the places, warm or cool in the theme's light. No stock moods and no illustrations of people |
+| Imagery | The places' own photos (technical 2.3), toned to the theme's light. No stock moods and no illustrations of people |
 | Occasion details | One or two quiet touches of the occasion in the hero or the chips (a holiday chip, snow, lanterns), never on every screen |
 | App icon and widget | The motif and the accent on the ground color, with the destination's initial or a symbol, never a photo |
 
@@ -153,7 +153,7 @@ The test: would a good studio designer from that city ship it as a polished mode
 6. Ornament pasted on top (a random pattern behind a generic layout) instead of built into the hero, band, frames and icons.
 7. Equal weight for everything: no clear first thing to read on a screen.
 
-**Do:** follow part 1 for the structure and part 2 for the theme, use real photos of the real places, keep one accent for what matters now, and keep every pixel of text real: the trip's data, in Hebrew, right to left, following technical 4.5.
+**Do:** follow part 1 for the structure and part 2 for the theme, lead with the places' own photos, keep one accent for what matters now, and keep every pixel of text real: the trip's data, in Hebrew, right to left, following technical 4.5.
 
 What earns the top-10 feel, checked in every round:
 1. One large real photo leads the screen; imagery is photography, never emoji or icon grids.
@@ -164,34 +164,23 @@ What earns the top-10 feel, checked in every round:
 
 ## 6. Mandatory components, in the first round
 
-Every one of these appears in the first set of stills, with real data. A round that misses one is not sent. They match technical 4.3.
+The list of what every app must do is technical 4.3, and only there. Every item of it appears in the first set of stills, with real data, so the user never has to ask for one. A round that misses one is not sent. This table says where each item shows.
 
-| # | Component | On which still |
-|---|---|---|
-| 1 | Lock screen with the code field | Lock |
-| 2 | Today: the now card, now and next marked, countdown before the trip | Today |
-| 3 | Day plan by hours with areas, travel inside each stop's row, the day's travel total | Today |
-| 4 | "איך מגיעים" per stop: mode, minutes, directions link from the previous stop | Today |
-| 5 | Day map with "the whole route" | Today |
-| 6 | Sunrise, sunset and weather in one compact line | Today |
-| 7 | Swipe between days (show the day strip) | Today |
-| 8 | A photo for every place, in every list | Today, Places, Choice, Bookings |
-| 9 | Navigation and map-page links per place | Place card |
-| 10 | Reel or video link per place, next to the map link | Place card |
-| 11 | "מנות חובה" with named dishes, for every place that serves food | Place card |
-| 12 | Where to book, with a link | Place card, Bookings |
-| 13 | In or out of the plan, one tap | Places, Choice |
-| 14 | Places list with kind filters, sorted by fit, scheduled ones marked | Places |
-| 15 | Hotel options carousel, when the stay is not booked | Hotel |
-| 16 | Bookings with documents, stays, open tasks | Bookings |
-| 17 | Offline ("בלי אינטרנט, הכול שמור") and "עודכן" states | Any screen |
-| 18 | One display currency, no rates shown | Place card, Bookings |
-| 19 | No travelers' names or personal labels in the text | All |
-| 20 | The widget's look | Widget |
+| Still | Items of technical 4.3 it must show |
+|---|---|
+| Lock | 1 |
+| Today | 2, 3, 9, 11, 12, 14, 20 (the day strip), 7 |
+| Place card | 4, 9, 10, 13, 16, 19 |
+| מקומות | 5, 9, 15 |
+| בחירה | 9, 15 |
+| לינה | 21 |
+| הזמנות | 6, 9, 13, 16 |
+| Every still | 8, 17, 18, and the text rules of technical 4.5 |
+| Widget | The widget's look (technical 7) |
 
 ## 7. Before sending a round
 
-1. Check every component in part 6 is visible. List any that is missing and fix it first.
+1. Check every item of technical 4.3 is visible where part 6 puts it. List any that is missing and fix it first.
 2. Check the structure against part 1: same tabs, same order of parts on Today, same place card.
 3. Check the theme against part 2: could this be any other city's app? If so, push the motif, frame and palette further toward the place.
 4. Score each still 1 to 5 on layout and spacing, color, typography, components, detail. Fix anything below 4, and remove anything from the avoid list in part 5.
