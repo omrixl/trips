@@ -70,7 +70,7 @@ Every trip starts with the same six questions, in this order, in one round. Each
 
 Cover every category the profile asks for, for every day and area of the trip. Typical set: breakfast (in the hotel, or a quality cafe very close to it), lunch options per area, dinner for every night plus a backup, where the night continues, shopping, ticketed experiences, and everything that happens only on these dates (concerts, sports, festivals, markets, exhibitions, parties, seasonal events). Add the logistics: airport transfer, how to move around, local holidays inside the dates, entry rules for the travelers' passports (official source only).
 
-Aim for 2 or 3 verified options per slot. The user wants a long list to filter in the app, not a single pick: for a city trip of 4 or 5 days that is usually 30 to 60 places.
+Aim for 2 or 3 verified options per slot. The user wants a long list to filter in the app, not a single pick: about 8 to 12 places per trip day (a city trip of 4 or 5 days, 30 to 60; a weekend, 15 to 25). The list is wide; the plan is decided: a scheduled stop carries one backup, two at most (6.6), never a menu of options.
 
 ### 3.1 Hunting viral and trending places
 
@@ -82,7 +82,8 @@ This is an active search, not a side effect. Do it for every trip, in every cate
 4. Then test the hype against quality, because "great for photos, average food" disqualifies a place: a strong rating with many reviews, a respected guide or critic, and the recent low reviews read for "overrated", "tourist trap", "long wait".
 5. Record the best link in the place's `viral` field, and say in `why` what exactly the viral thing is: the dish, the room, the show.
 6. If you cannot open the platforms, use web search to find the videos and the articles that embed them, or ask the user for a browser session. Never label a place viral without a link that shows it.
-7. **Every place gets a video.** Prefer an Instagram reel with many likes from a popular creator. When none exists, use the best video you can find, with fewer likes, on Instagram, TikTok or YouTube, from a creator or the place's own account. Never leave `viral` empty because no popular reel exists. Only when no video of the place exists at all, leave it empty and say so to the user.
+7. **Family trips search for kids too.** When children travel, run the same search for them, with its own words and sources: "<area> עם ילדים", "אטרקציה חדשה לילדים <area>", "מה עושים עם ילדים ב<area>", "<city> with kids", "<city> kids new", and the local equivalents; Israeli parenting creators and the parents' Facebook groups for the area; the official sites of parks, farms and museums for what opened or changed this season. Read the kid signals: the age and height that fit, queues, how long children stay engaged, an indoor option for rain. Every family day has at least one place chosen because children love it now, not only because it is near.
+8. **Every place gets a video.** Prefer an Instagram reel with many likes from a popular creator. When none exists, use the best video you can find, with fewer likes, on Instagram, TikTok or YouTube, from a creator or the place's own account. Never leave `viral` empty because no popular reel exists. Only when no video of the place exists at all, leave it empty and say so to the user.
 
 ### 3.2 Where to look
 
@@ -96,7 +97,7 @@ Starting points. Confirm each one is active for the destination before relying o
 | Tables and guest lists | The venue's own site or WhatsApp first, Xceed (Europe), local promoters |
 | Restaurant bookings | The restaurant's own site first, then TheFork, OpenTable, Resy, SevenRooms, Tock |
 | What Israelis love there now | Hebrew searches, Israeli travel creators and Facebook groups for the destination. Useful signal, higher tourist-trap risk |
-| Family | Official park sites (calendar, height limits, queue passes), searches for "the best", "the biggest", "record" |
+| Family | Official park, farm and museum sites (calendar, age and height limits, queue passes), Israeli parenting creators and parents' Facebook groups for the area, searches for "עם ילדים", "the best", "the biggest", "record" |
 
 Sources for private interests are listed in the profile, not here.
 
@@ -126,13 +127,17 @@ Verify again 7 days before departure, the day before, and every morning of the t
 
 1. Start from the profile's default day shape. A day built around a park, an event or a day trip gets its own shape: say so in the day's summary.
 2. Place the anchors first: flights, bookings, tickets, events.
-3. Group by geography. One area per half day, stops ordered so the route never doubles back, and the total travel time of the day as short as the plan allows (5.5). Write the real travel time and mode between stops in `route`.
+3. Group by geography. One area per half day, stops ordered so the route never doubles back, and the total travel time of the day as short as the plan allows (5.5). Travel is not a stop: write the real mode and minutes from the previous stop in the next stop's `route`, and the minutes as a number in `min`. The app adds them up for the day.
 4. No dead time. Every gap longer than about 30 minutes gets a nearby stop from the list. `trip.py pack` warns on gaps above 45 minutes: resolve each warning or explain it.
 5. Check every stop against opening hours at the hour it is planned, including midday closures and last entry.
-6. Every reserved dinner has a verified backup. Every outdoor block has an indoor alternative in the list.
+6. Every anchor and every reserved meal has one verified backup, kept in the stop's `options` (two at most). Every outdoor block has an indoor alternative in the list.
 7. Arrival and departure days are real days: plan them around the flight, luggage and check-in times.
-8. Write for use on the street: a stop note is at most two sentences, concrete (what to order, which entrance, what to bring).
+8. Write for use on the street: a stop note is at most two sentences, concrete (what to order, which entrance, what to bring). What is still uncertain goes into the stop's tag (צריך להזמין, גיבוי) and into `tasks`, not into the note as "subject to confirmation" prose.
 9. No long idle blocks. A rest at the hotel is at most about 90 minutes, and an arrival day gets a short check-in, not an afternoon off. Fill the rest of the gap with nearby places from the list, such as a late lunch, a garden, a hammam or a sunset rooftop. Only a day that starts before dawn (a balloon, an early flight) earns a longer break, and even then it is a rest of about 90 minutes followed by a lunch or a short outing.
+10. **Driving limit.** On a family trip, driving is at most about 2 hours a day, and about 3 on the first and last day, which include the way there and back. Other trips stay within what the profile says, and always as short as the plan allows (5.5). `trip.py pack` warns above the family limit.
+11. **Use the stay to its end.** Plan the last morning around the official check-out time: the room, the pool and the grounds are paid for until then. Hand the room back earlier only when the next stop needs it, and say so in the plan. Arrival day starts at check-in, or with luggage left at reception.
+12. **Every meal is real.** Each meal slot is a verified place, the hotel's own restaurant, or a meal ordered to the room with its source. "Bring food from home" appears only when the user asked for it.
+13. **The weekly rest day.** Check what closes on the destination's weekly rest day and its eve (Shabbat in Israel from Friday afternoon, Sunday in much of Europe, Friday in some Muslim countries) as well as public holidays, and plan around them.
 
 ## 7. Lodging and getting around
 
@@ -148,6 +153,7 @@ Verify again 7 days before departure, the day before, and every morning of the t
 3. After booking: save the confirmation into the trip's files (technical section 2.3), set the stop's tag and the place's `book.status`, add a line to `bookings`, publish.
 4. What could not be booked becomes a line in `tasks`, with what the user needs to do and by when.
 5. Record where each place is booked (official site, booking platform, phone or walk-in only) in `book`, for every place that takes bookings, whether or not it is booked yet.
+6. **Anchors are booked a week ahead.** An anchor is a stop the day is built around: a ticketed experience, a reserved meal, a guided activity. Seven days before departure every anchor is booked or confirmed in writing, or the plan switches to its verified backup and says so. Bring the open ones to the user well before that, each with its deadline. `trip.py pack` warns on a stop still tagged צריך להזמין inside the last week.
 
 ## 9. During the trip
 
@@ -168,7 +174,8 @@ The profile is a living file. Update it whenever the user tells you something la
 
 ## 11. Done means
 
-1. `trip.json` passes `trip.py pack` with no errors, and every warning is resolved or explained to the user.
-2. Every scheduled place was verified within 7 days of departure.
+1. A full `trip.py pack` (without `--draft`) passes with no errors, and every warning is resolved or explained to the user.
+2. Every scheduled place was verified within 7 days of departure, and every anchor is booked or switched to its backup (8.6).
 3. The user approved the plan, each booking, and the design.
-4. The app is published, opens offline on the user's phone, and the widget shows the next stop.
+4. The app is published, the live link was checked (technical 5.1), it opens offline on the user's phone, and the widget shows the next stop.
+5. The user got the link with the Add to Home Screen steps and the handover summary (technical 4.6 and 5.1).

@@ -24,13 +24,14 @@ To change anything in a trip: unpack `data.enc` with the trip code, edit, pack, 
 
 | Key | Content |
 |---|---|
-| `trip` | `title`, `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight), `opening` (the opening round's answers, planning section 2.1: `who`, `nights`, `reason`, `lodging`, `budget`, `pace`) |
-| `stays[]` | `name`, `dates`, `address`, `coords`, `url`, `note`, `photo` |
+| `trip` | `title`, `place` (short destination name for the hero), `local` (the name in the local script, when it is not Latin), `season` (a holiday or season chip, optional), `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight), `opening` (the opening round's answers, planning section 2.1: `who`, `nights`, `reason`, `lodging`, `budget`, `pace`) |
+| `stays[]` | `name`, `dates`, `checkin`, `checkout` (HH:MM, from the official site), `address`, `coords`, `url`, `note`, `photo` |
 | `days[]` | `date` (ISO), `short` (weekday letter), `title`, `summary`, `stops[]` |
-| `days[].stops[]` | `t` and `end` (HH:MM, 24h), `place` (id in `places`) or `title` for a stop with no place, `tag`, `route` (mode and minutes from the previous stop), `note` |
-| `places{id}` | `name` (original script), `kind`, `area`, `address`, `coords`, `why` (one sentence: why for these travelers), `price`, `hours`, `kids`, `photo`, `viral` (link), `score` (label → 0..10), `book` (`status`, `url`), `links` ([label, url] pairs), `verified` (`on` ISO date, `src` list of proof links), `maps` (exact map query, only when name + address is ambiguous) |
+| `days[].stops[]` | `t` and `end` (HH:MM, 24h), `place` (id in `places`) or `title` for a stop with no place, `tag`, `route` (mode and minutes from the previous stop, as text), `min` (those minutes as a number), `note`, `options` (ids of the stop's backups in `places`, two at most) |
+| `places{id}` | `name` (original script), `kind`, `area`, `address`, `coords`, `why` (one sentence: why for these travelers), `price`, `hours`, `kids`, `photo`, `viral` (video link), `viral_none` (only when no video exists: what was searched), `dishes` (2 or 3 named dishes, for every place that serves food), `google` (`rating`, `count`, `url`), `skip` (why it was left out, shown in the choice tab), `score` (label → 0..10), `book` (`status`, `url`), `links` ([label, url] pairs), `verified` (`on` ISO date, `src` list of proof links), `maps` (exact map query, only when name + address is ambiguous) |
 | `bookings[]` | `what`, `when`, `ref`, `doc` (file path inside the pack) |
-| `tasks[]` | `id`, `text`: what the user still has to close |
+| `tasks[]` | `id`, `text`: what the user still has to close, with its deadline. A task is removed in the same update that closes it |
+| `hotels` | Only while the stay is not booked: `note`, `options[]` (one per hotel, the fields the Marrakech app reads), `dropped[]` |
 | `sources[]` | [label, url] pairs for transport and dates |
 
 `places` holds the whole verified list, scheduled or not. A stop points to a place by id. Times after midnight belong to the day the evening started on (a 01:00 club stop is listed under the previous day).
@@ -44,21 +45,26 @@ Shown to the user as is, so keep it consistent.
 ### 2.3 Files in the pack
 
 Put files next to `trip.json` in `work/<slug>/` and refer to them by relative path.
-1. `photos/…`: one per place, at most 1600 px wide and about 300 KB. A place's `photo` may instead be an `https` address; the app saves it on first open. Use only photos you may use, and keep the credit in `links`.
+1. `photos/…`: one per place, at most 1600 px wide and about 300 KB. Pack photos by default: they work offline from the first open and no other site can block them. A place's `photo` may instead be an `https` address, which the app saves on first open, but some sites refuse to be shown elsewhere, so check it renders in the live app. Use only photos you may use, and keep the credit in `links`.
 2. `docs/…`: flight tickets, hotel and restaurant confirmations, entry tickets. Save them as PNG or JPG images (one per page). A PDF may fail to open offline inside a Home Screen app.
 
 ### 2.4 What `pack` enforces
 
-Errors (pack stops): a stop without a valid time, a stop pointing to an unknown place, any place without `verified.on` and `verified.src`.
-Warnings (resolve or explain): idle gaps above 45 minutes, verification older than 7 days before departure, a place without `coords`, a place without a link of its own (`links` or `book.url`), a place without a video (`viral`).
+`pack` has two modes. A **draft** (`--draft`) is for work in progress: it saves the plan and lets the ready checks pass as warnings. A **full** pack is the only one that may be handed to the user (5.1).
 
-Before every pack, run a contradiction check by hand and resolve or flag each hit to the user: stop times against booking times (check-in, check-out, workshop slots), a stop or place marked booked against the open tasks list, checkout against the morning's stops, and any stop whose food, tickets or transport source is unnamed. When something gets booked, remove its task in the same update; a closed task never stays as noise.
+| Kind | Checks |
+|---|---|
+| Errors, both modes | A stop without a valid time. A stop or an option pointing to an unknown place. Any place without `verified.on` and `verified.src`. A scheduled place without `coords` |
+| Ready errors, full pack only | A place without `photo`. A place without a link of its own (`links` or `book.url`). A place without `viral`, unless `viral_none` says what was searched. A place that serves food without `dishes`. An `app.js` or `style.css` that still carries the starter marker (section 6) |
+| Warnings | Idle gaps above 45 minutes. A travel-only stop ("נסיעה…") instead of a `route`. More than two `options` on a stop. A family day above the driving limit (planning 6.10). A stop still tagged צריך להזמין in the last week. Verification older than 7 days before departure. An unscheduled place without `coords` |
+
+Before every pack, run a contradiction check by hand and resolve or flag each hit to the user: stop times against booking times (check-in, check-out, workshop slots), a stop or place marked booked against the open tasks list, check-out against the morning's stops (planning 6.11), and any stop whose food, tickets or transport source is unnamed.
 
 ## 3. Privacy and codes
 
 1. The repo and the site are public. Only encrypted files, the app code and this skill are committed. Before every commit, check that nothing from `work/` and no code is staged.
 2. Encryption: AES-256-GCM, key derived from the code with PBKDF2-SHA256 (250,000 rounds). The same format in `tools/trip.py` and `template/core.js`.
-3. Every trip has its own code, created by `trip.py new`. Give it to the user at once as a full link (4.6). It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
+3. Every trip has its own code, created by `trip.py new`. Give it to the user at once, so it is not lost; the app itself is handed over only as 5.1 says. It is stored nowhere in the repo. The user shares the link with the people traveling on that trip, and with no one else.
 4. The profile lives only in the private repo `omrixl/trips-profile` and needs no code. Never copy it into this repo, and never put profile content in a trip's files beyond what the plan itself shows.
 5. Slugs, folder names and commit messages are public: destination and month only (`lisbon-2027-03`). No names, no trip character.
 
@@ -70,7 +76,7 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 |---|---|---|
 | `core.js` | Engine: unlock, decrypt, offline, trip clock, helpers. No UI | Do not edit. A fix goes into `template/core.js` and is copied to trips |
 | `sw.js` | Offline cache. Its first line is rewritten by `pack` | Do not edit by hand |
-| `app.js`, `style.css` | The whole UI and look | Rewritten for every trip (section 6) |
+| `app.js`, `style.css` | The whole UI and look | Copied from `template/`, which is the Marrakech interface with a placeholder theme. The theme is replaced for every trip (section 6) |
 | `index.html`, `manifest.webmanifest`, `icons/`, `fonts/` | Shell, name, colors, icon set, self-hosted fonts | Adjusted for every trip |
 | `data.enc` | The plan | Written by `pack` |
 
@@ -94,7 +100,7 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 
 1. Lock screen that accepts the code; with the code in the link it opens directly.
 2. Open on today, scrolled to the stop happening now, with now and next marked. Before the trip: the first day and a countdown. After: the last day. The current stop is one large open "now" card at the top: what now, when to leave, one big navigate button; the rest stays folded. Show time sense: time left in this stop, drive time, leave-by time.
-3. Daily plan by hours and areas, with travel between stops.
+3. Daily plan by hours and areas, with travel between stops inside each stop's row (never as stops of their own) and the day's total travel time in the day's header.
 4. Route map of the day (4.4) and, for every place, one tap to navigation and one to its map page.
 5. The long list of places with filters by kind, sorted by fit, showing which are scheduled. The active filter chip is visibly highlighted.
 6. Bookings with their documents, the stays, and the open tasks.
@@ -132,7 +138,7 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 
 ### 4.6 Handing the app to the user
 
-Every message that gives the user the app (a new trip, a new design, a link someone asked for again) carries the full link with the code and the Add to Home Screen steps, together. Never send one without the other. Use this text, with the link filled in:
+Every message that gives the user the app (a new trip, a new design, a link someone asked for again) comes after the checks in 5.1 and carries the full link with the code and the Add to Home Screen steps, together. Never send one without the other. Use this text, with the link filled in:
 
 ```
 האפליקציה של הטיול: https://<owner>.github.io/trips/<slug>/#k=<code>
@@ -147,31 +153,37 @@ A republish of an existing trip needs no new link: the app on the Home Screen pi
 ```
 python3 tools/trip.py new <slug>                                    # docs/<slug>/ from template/, prints the trip code and link
 mkdir -p work/<slug>                                                # write trip.json, photos/, docs/ here
-python3 tools/trip.py pack work/<slug> <code> docs/<slug>/data.enc  # check, encrypt, refresh sw.js
+python3 tools/trip.py pack work/<slug> <code> docs/<slug>/data.enc [--draft]  # check, encrypt, refresh sw.js, print the summary
 python3 tools/trip.py unpack docs/<slug>/data.enc <code> work/<slug># to change an existing trip
 git add docs/<slug> && git commit -m "<slug>: update" && git push   # publish; usually live within a few minutes
 ```
 
 Needs Python 3 with `cryptography`. Test before pushing: `python3 -m http.server --directory docs`, open `http://localhost:8000/<slug>/#k=<code>&at=2027-03-05T21:30` (the `at` part sets the clock), at phone width, then again with the network off.
 
-After every publish, verify the live public link, not only the local build: open it, confirm it serves the new version, the code in the link unlocks it, the lock screen shows without the code, and days, places filters and bookings views all render at phone width. A successful push is not proof the public link updated. Report what was actually checked.
+### 5.1 Before handing the app to the user
+
+Every time the user gets the app, a new trip or a new version that changes what they see, these come first, in order:
+
+1. A full `pack` passes (no `--draft`), and every warning is resolved or explained.
+2. The live public link is checked, not only the local build: it serves the new version, the code in the link unlocks it, the lock screen shows without the code, and Today, the place card, places with filters, choice and bookings all render at phone width, online and then offline. A successful push is not proof the public link updated.
+3. The user gets one message with the link and the Add to Home Screen steps (4.6), and under it the summary that `pack` printed, plus one line each for what was checked live and whether the design was approved. Report only what was actually checked.
 
 One-time repo setup by the owner: create the public repo, then Settings → Pages → Deploy from branch `main`, folder `/docs`.
 
 ## 6. Design
 
-Every trip gets its own design. The starter in `template/` is a wireframe and is never shipped as is.
+Every trip keeps the shared interface and gets its own theme. `template/` holds the Marrakech interface with a neutral placeholder theme and a marker comment in `app.js` and `style.css`; a full `pack` refuses to hand over while the marker is there.
 
-The bar: it must feel like a top-10 App Store app, not like AI output. The tells of AI design are banned: a generic dark palette with gold accents that any trip could wear with a color swap, uniform cards where everything has the same weight, emoji standing in for imagery, gradients and shadows filling every corner, a schematic map where a real one belongs. What earns the bar instead: one large real photo leading the screen, a clear type hierarchy (one big title, quiet small details), restraint (few colors, generous air), native-feeling motion (smooth day/tab transitions, cards that open rather than jump), and one signature element drawn from this trip itself, never a generic motif. Judge every still against this bar before it goes to the user; "clean and consistent" is not enough.
+The bar is a top-10 App Store app that does not look AI-made. It is spelled out in `skill/design-brief.md` part 5, and every still is judged against it before it goes to the user.
 
 Claude: load the `frontend-design` and `cook` skills when they are available and follow them; this section is the summary for agents without them. A worked example of the loop is in the `cook/` folder of github.com/omrixl/milim.
 
 1. **Brief.** Read `skill/design-brief.md` in full. The interface is fixed and comes from the Marrakech app (its part 1); the theme is new and comes from the destination and the occasion (its parts 2 and 3). Copy it to `work/<slug>/brief.md` and fill in its part 4. Its parts 5 to 7 (the quality bar, the mandatory components, the check before sending) apply as written.
 2. **Not a repeat.** Read the design log (6.1). Do not reuse a palette, a font pairing or a motif from the last three trips. The interface layout is shared on purpose and is not a repeat.
-3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, places, choice, bookings, plus the widget's look. The first round already shows every mandatory component in the brief's part 3, so the user never has to ask for one.
-4. **Critique rounds.** Before each round goes out, run the brief's part 4: every component present, every still scored, nothing from the avoid list left. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
+3. **Shots.** Static mockups at 390×844 with the trip's real data: lock screen, today, a place card, places, choice, bookings, plus the widget's look. The first round already shows every mandatory component in the brief's part 6, so the user never has to ask for one.
+4. **Critique rounds.** Before each round goes out, run the brief's part 7: every component present, the structure and theme checked, every still scored, nothing from the avoid list left. Fix the weakest and render again. Stop at the time or cost cap agreed with the user.
 5. **Gate.** Send the stills to the user. Write UI code only after approval.
-6. **Build.** Start `app.js` and `style.css` from `docs/marrakech-2027-02/` and replace its theme with this trip's, as the brief's part 1 says. Keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
+6. **Build.** `trip.py new` already copied the interface from `template/`. Replace the placeholder theme with the approved one (motif, band, mark, colors, frames, fonts) and delete the two marker comments. Keep every feature in 4.3, leave `core.js` and `sw.js` alone. Fonts must cover Hebrew and be self-hosted in `fonts/` (for example from the Fontsource npm packages). Update `theme-color`, the manifest name and colors, and the icon set (180, 192, 512 px).
 7. **Verify.** Screenshot the real app with real data at phone width, online and offline, and compare with the approved stills.
 
 ### 6.1 Design log
@@ -211,6 +223,7 @@ On the first two runs verify every scheduled place of the whole trip. An agent t
 
 ## 9. When the skill itself changes
 
-1. Lessons about the travelers go into the profile (planning section 10). Lessons about the method go into `planning.md`. Fixes to the engine go into `template/` and `tools/`.
-2. Keep it short. Replace a rule that proved wrong instead of adding an exception next to it.
-3. Do not edit a trip's `core.js` or `sw.js` in place.
+1. Lessons about the travelers go into the profile (planning section 10). Lessons about the method go into `planning.md`. Fixes to the engine and improvements to the shared interface go into `template/` and `tools/`; a trip already published gets them only when the user asks.
+2. A rule a machine can check belongs in `trip.py pack` as well as in the text, so a weak build cannot be handed over by mistake.
+3. Keep it short. Replace a rule that proved wrong instead of adding an exception next to it, and keep each rule in one place: other files point to it.
+4. Do not edit a trip's `core.js` or `sw.js` in place.
