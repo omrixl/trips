@@ -1,4 +1,4 @@
-const V='407e5a1352',FILES=["./", "app.js", "core.js", "data.enc", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
+const V='3bcdbfa9bc',FILES=["./", "app.js", "core.js", "data.enc", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
 // Caches belong to the whole site, so every name carries this app's own path. Never touch another trip's caches.
 const P='trip:'+new URL(self.registration.scope).pathname+':',APP=P+V,EXT=P+'ext';
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
@@ -11,4 +11,5 @@ self.addEventListener('fetch',e=>{
   else                              // remote photos: saved copy first, fetched once
     e.respondWith(caches.open(EXT).then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res;}))));
 });
+
 
