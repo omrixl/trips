@@ -198,7 +198,7 @@ function pickView() {
         ${g.count ? `<p class="g"><span class="star">★ ${h(g.rating)}</span> ${Number(g.count).toLocaleString('en-US')} ביקורות בגוגל${g.of ? ` · של ${h(g.of)}` : ''}</p>` : ''}
         ${p.why ? `<p>${h(p.why)}</p>` : ''}<p class="meta">${h([p.price, p.hours].filter(Boolean).join(' · '))}</p>${dishLine(p)}${bookLine(p)}
         <p class="meta">${h(when[id] ? 'בתוכנית: ' + when[id] : 'עוד לא בתוכנית')}</p>
-        <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : '<span class="nolink">אין עדיין סרטון</span>'}${a('להזמנה', (p.book || {}).url)}</p>
+        <p class="links">${a('בגוגל מפות', g.url || T.mapUrl(p), 'go')}${p.viral ? a(/instagram\.com/.test(p.viral) ? 'לרילז' : 'לסרטון', p.viral) : p.viral_none ? '<span class="nolink">אין סרטון</span>' : ''}${a('להזמנה', (p.book || {}).url)}</p>
         ${voteRow(id)}</article>`; }).join('')}</div>`;
 }
 

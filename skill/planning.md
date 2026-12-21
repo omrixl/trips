@@ -70,7 +70,7 @@ Every trip starts with the same six questions, in this order, in one round. Each
 
 Cover every category the profile asks for, for every day and area of the trip. Typical set: breakfast (in the hotel, or a quality cafe very close to it), lunch options per area, dinner for every night plus a backup, where the night continues, shopping, ticketed experiences, and everything that happens only on these dates (concerts, sports, festivals, markets, exhibitions, parties, seasonal events). Add the logistics: airport transfer, how to move around, local holidays inside the dates, entry rules for the travelers' passports (official source only).
 
-Aim for 2 or 3 verified options per slot. The user wants a long list to filter in the app, not a single pick: about 8 to 12 places per trip day (a city trip of 4 or 5 days, 30 to 60; a weekend, 15 to 25). The list is wide; the plan is decided: a scheduled stop carries one backup, two at most (6.6), never a menu of options.
+The list is for filtering in the app; the plan is decided. Aim for 2 or 3 verified options per slot and keep the list to about 8 to 12 places per trip day, and about 6 to 8 on a family trip (a family weekend, 12 to 16). A scheduled stop carries one backup, two at most (6.6), never a menu of options. `trip.py pack` warns when the list grows past these sizes.
 
 ### 3.1 Hunting viral and trending places
 
@@ -83,9 +83,13 @@ This is an active search, not a side effect. Do it for every trip, in every cate
 5. Record the best link in the place's `viral` field, and say in `why` what exactly the viral thing is: the dish, the room, the show.
 6. If you cannot open the platforms, use web search to find the videos and the articles that embed them, or ask the user for a browser session. Never label a place viral without a link that shows it.
 7. **Family trips search for kids too.** When children travel, run the same search for them, with its own words and sources: "<area> עם ילדים", "אטרקציה חדשה לילדים <area>", "מה עושים עם ילדים ב<area>", "<city> with kids", "<city> kids new", and the local equivalents; Israeli parenting creators and the parents' Facebook groups for the area; the official sites of parks, farms and museums for what opened or changed this season. Read the kid signals: the age and height that fit, queues, how long children stay engaged, an indoor option for rain. Every family day has at least one place chosen because children love it now, not only because it is near.
-8. **Every place gets a video.** Prefer an Instagram reel with many likes from a popular creator. When none exists, use the best video you can find, with fewer likes, on Instagram, TikTok or YouTube, from a creator or the place's own account. Never leave `viral` empty because no popular reel exists. Only when no video of the place exists at all, leave it empty and say so to the user.
+8. **Every place gets a video.** This is the one rule for videos. Prefer an Instagram reel with many likes from a popular creator. When none exists, use the best video you can find, with fewer likes, on Instagram, TikTok or YouTube, from a creator or the place's own account. Never leave `viral` empty because no popular reel exists. Only when no video of the place exists at all, write in `viral_none` what you searched and where, and tell the user which places have none.
 
-### 3.2 Where to look
+### 3.2 Must-order dishes
+
+This is the one rule for dishes. Every place that serves food gets `dishes`: two or three named dishes, taken from a source you read (a review, a press piece, the menu, a video caption). Where no source names a dish, write that and suggest asking for the house dish. Never invent a dish.
+
+### 3.3 Where to look
 
 Starting points. Confirm each one is active for the destination before relying on it.
 
