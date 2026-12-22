@@ -24,7 +24,7 @@ To change anything in a trip: unpack `data.enc` with the trip code, edit, pack, 
 
 | Key | Content |
 |---|---|
-| `trip` | `title`, `place` (short destination name for the hero), `local` (the name in the local script, when it is not Latin), `season` (a holiday or season chip, optional), `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight), `opening` (the opening round's answers, planning section 2.1: `who`, `nights`, `reason`, `lodging`, `budget`, `pace`) |
+| `trip` | `title`, `place` (short destination name for the hero), `local` (the name in the local script, when it is not Latin), `season` (a holiday or season chip, optional), `dates` (display text), `profile` (`solo`, `couple`, `family`, `group`), `tz` (IANA zone of the destination), `from`, `to` (ISO dates), `center` ([lat, lon], for weather), `criteria` (scoring label → weight), `opening` (the opening round's answers, planning section 2.1: `who`, `nights`, `reason`, `lodging`, `room`, `budget`, `pace`) |
 | `stays[]` | `name`, `dates`, `checkin`, `checkout` (HH:MM, from the official site), `address`, `coords`, `url`, `note`, `photo` |
 | `days[]` | `date` (ISO), `short` (weekday letter), `title`, `summary`, `stops[]` |
 | `days[].stops[]` | `t` and `end` (HH:MM, 24h), `place` (id in `places`) or `title` for a stop with no place, `tag`, `route` (mode and minutes from the previous stop, as text), `min` (those minutes as a number), `note`, `options` (ids of the stop's backups in `places`, two at most) |
@@ -226,5 +226,6 @@ On the first two runs verify every scheduled place of the whole trip. An agent t
 
 1. Lessons about the travelers go into the profile (planning section 10). Lessons about the method go into `planning.md`. Fixes to the engine and improvements to the shared interface go into `template/` and `tools/`; a trip already published gets them only when the user asks.
 2. A rule a machine can check belongs in `trip.py pack` as well as in the text, so a weak build cannot be handed over by mistake.
-3. Keep it short. Replace a rule that proved wrong instead of adding an exception next to it, and keep each rule in one place: other files point to it.
+3. Keep it short. Replace a rule that proved wrong instead of adding an exception next to it, and keep each rule in one place: other files point to it. After every change to the skill, and before you report it, search `README.md` and every file in `skill/` for the rule you changed, and remove or point any second copy to the one place.
 4. Do not edit a trip's `core.js` or `sw.js` in place.
+5. **A fix to one trip may belong to every trip.** When you fix something in one trip (its plan, data, app or process), ask whether the same fix holds for every trip. If it does, propose it as a change to the skill, as a pull request the user approves before it is merged.

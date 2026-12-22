@@ -34,7 +34,7 @@ Ask before researching, in short rounds that are quick to answer on a phone.
 
 ### 2.1 The opening round
 
-Every trip starts with the same six questions, in this order, in one round. Each one comes already filled with a default, so the user only changes what is different this time.
+Every trip starts with the same seven questions, in this order, in one round. Each one comes already filled with a default, so the user only changes what is different this time.
 
 | Question | Answer type | Default |
 |---|---|---|
@@ -42,19 +42,20 @@ Every trip starts with the same six questions, in this order, in one round. Each
 | Number of nights | One number | The dates in the first message |
 | Reason for the trip | Multi-select: rest, food, nightlife, culture, shopping, nature, an event, a celebration | The last trip |
 | Type of places | Multi-select: hotel, riad or boutique, design, classic luxury, resort, apartment | The last trip |
+| What the room must have | Multi-select: bathtub, hammam, spa, pool, balcony, plus free text | The last trip |
 | Budget per night for the stay | One range in the profile's display currency, as 3 or 4 bands to tap | The last trip, else the profile's budget rule |
 | Pace | One of: relaxed, balanced, full | The last trip, else the profile's default day |
 
 1. **Defaults.** Read the previous answers from the profile's "last opening round" block. Mark each default as such ("כמו בטיול הקודם") so the user sees what was assumed.
 2. **One answer only.** For the budget and the pace, recommend one option for this trip with a one-line reason (the destination's prices, who travels, the trip type), and show the others.
-3. **Save.** After the user answers, overwrite the "last opening round" block in the profile with the answers, as section 10 describes. This block holds defaults for the next trip, not lasting preferences, so it is the one trip choice that is saved to the profile.
+3. **Save.** After the user answers, overwrite the "last opening round" block in the profile with the answers, as section 10 describes. This block holds defaults for the next trip, not lasting preferences, so it is the one trip choice that is saved to the profile. The room must-haves change from trip to trip: they live only in this block, never as a lasting lodging rule.
 4. **Use.** The answers set the traveler profile, the trip type, the lodging search (section 7) and the day shape (section 6). Store them in `trip.opening` in the trip's data.
 
 ### 2.2 The rounds after it
 
 | Round | Purpose | Ask about |
 |---|---|---|
-| 1. Opening | The fixed frame | The six questions in 2.1 |
+| 1. Opening | The fixed frame | The seven questions in 2.1 |
 | 2. This trip | Priorities this time | Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape. Must-do and must-avoid. Lodging area if not booked. Budget exceptions beyond the stay. How to get around |
 | 3. Profile | What only this profile needs | The questions listed for the profile in profile section 3 |
 | 4. Shortlist | React to real options | After research: the best candidates per category, each with its score and one line of why. The user keeps, drops, or marks must |
@@ -146,9 +147,10 @@ Verify again 7 days before departure, the day before, and every morning of the t
 ## 7. Lodging and getting around
 
 1. Follow the profile's lodging rules. If the stay is not booked, compare at least 5 options with the real price for the dates, the room type, and walking minutes to the trip's anchors.
-2. Spread the options across the user's whole budget range: one near the bottom, one near the top, the rest between, each a different style (hotel, riad or boutique, design, classic, modern). Never cluster them in a narrow band.
-3. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
-4. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
+2. **The room must-haves come first.** Before a hotel is recommended, check it against the room must-haves from the opening round (2.1), on the hotel's own site, for the room type you priced. This includes every hotel the user sends. A hotel that fails goes to `dropped` with the missing item named; when the user sent it, tell them in one line what it lacks.
+3. Spread the options across the user's whole budget range: one near the bottom, one near the top, the rest between, each a different style (hotel, riad or boutique, design, classic, modern). Never cluster them in a narrow band.
+4. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
+5. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
 
 ## 8. Bookings
 
