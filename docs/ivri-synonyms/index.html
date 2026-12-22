@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>טירת המילים הנרדפות</title>
+<style>
+:root{--bg:#1b1035;--card:#2a1a52;--gold:#f5c451;--cream:#fff6e0;--muted:#cbb8ff;--good:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3b2370,var(--bg));color:var(--cream);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.hero{text-align:center;padding:28px 12px 8px}.owl{font-size:64px;line-height:1}
+h1{color:var(--gold);font-size:34px;margin:10px 0 4px}.sub{color:var(--muted)}
+.card{background:var(--card);border:1px solid #4a3485;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+button{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px}
+.primary{background:var(--gold);color:#2a1a00}.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+.rank{display:flex;justify-content:space-between;align-items:center}.bar{height:12px;background:#1b1035;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--gold))}
+.q{font-size:40px;text-align:center;color:var(--gold);margin:14px 0 4px;font-weight:800}
+.ask{text-align:center;color:var(--muted)}
+input{width:100%;padding:16px;font-size:24px;text-align:center;border-radius:14px;border:2px solid #4a3485;background:#1b1035;color:var(--cream);margin-top:14px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
+.feedback{text-align:center;font-size:20px;min-height:30px;margin-top:12px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.big{font-size:44px;text-align:center;color:var(--gold);font-weight:800}
+.note{text-align:center;color:var(--muted);margin-top:10px}
+ul{line-height:1.9}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div class="owl">🦉</div><h1>טירת המילים הנרדפות</h1>
+  <div class="sub">שלום עברי! הינשוף מחכה לך בשער הטירה</div>
+  <div class="sub">מבדק מילים נרדפות · יום שישי 8/1 · כותבים בלי שגיאות כתיב</div></div>
+
+  <div class="card" id="home">
+    <div class="rank"><span id="rankName"></span><span id="points"></span></div>
+    <div class="bar"><i id="rankBar"></i></div>
+    <div class="note" id="rankNext"></div>
+    <button class="primary" onclick="start('training')">סיבוב אימון 🏰</button>
+    <button class="ghost" onclick="start('mock')">מבדק לדוגמה (כל 20 המילים)</button>
+    <div class="note">הזיכרון והמעמדות נשמרים בטלפון ובדפדפן הזה</div>
+  </div>
+
+  <div class="card hidden" id="play">
+    <div class="meta"><span id="progress"></span><span id="streak"></span></div>
+    <div class="ask" id="ask"></div>
+    <div class="q" id="question"></div>
+    <input id="answer" autocomplete="off" autocapitalize="off" placeholder="כתוב כאן...">
+    <div class="feedback" id="feedback"></div>
+    <button class="primary" id="checkBtn" onclick="check()">בדיקה</button>
+    <button class="ghost" onclick="finish(true)">סיום מוקדם</button>
+  </div>
+
+  <div class="card hidden" id="summary">
+    <div class="big" id="scoreLine"></div>
+    <div class="note" id="rankLine"></div>
+    <div id="review"></div>
+    <div class="note">סיכום נשלח לאבא אוטומטית 📩</div>
+    <button class="primary" onclick="location.reload()">עוד סיבוב</button>
+  </div>
+</div>
+<script>
+const PAIRS=[["שמש","חמה"],["טעות","שגגה"],["קטן","זעיר"],["החלים","הבריא"],["בריחה","מנוסה"],["כאב","דְּוַי"],["מחשבה","הרהור"],["חזק","חסון"],["שקט","בלאט"],["שותה","גומע"],["תריסר","שנים עשר"],["זוג","צמד"],["גר","דר"],["גדוש","מלא"],["טנא","סל"],["עליז","שמח"],["ברח","נמלט"],["פעוט","ילדים קטנים"],["דל","מועט"],["מיומן","מנוסה"]];
+const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report";
+const REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
+const KEY="synonyms-castle-progress-v1";
+let progress=load();let round=null;
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"null");if(p&&p.version===1)return p}catch(e){}return{version:1,points:0,streak:0,completed:0,experts:0,history:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function rankName(e){return e>=10?"פרופסור 🎓":e>=5?"אלוף 🏆":"קוסם מתלמד 🪄"}
+function renderHome(){
+  document.getElementById("rankName").textContent="המעמד שלך: "+rankName(progress.experts);
+  document.getElementById("points").textContent=progress.points+" נקודות ⭐";
+  const next=progress.experts>=10?null:progress.experts>=5?10:5;
+  document.getElementById("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
+  document.getElementById("rankNext").textContent=next?("עוד "+(next-progress.experts)+" סיבובי מומחה למעמד הבא"):"הגעת למעמד הגבוה ביותר!";
+}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
+function start(mode){
+  const pairs=mode==="mock"?shuffle(PAIRS):shuffle(PAIRS).slice(0,10);
+  round={mode,started:new Date(),queue:pairs.map(([w,s],i)=>({w,s,dir:Math.random()<.5?0:1,retry:false})),index:0,total:pairs.length,history:{},streak:0,bestStreak:0,correct:0,locked:false};
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("play").classList.remove("hidden");
+  show();
+}
+function current(){return round.queue[round.index]}
+function show(){
+  const q=current();if(!q)return finish(false);
+  document.getElementById("progress").textContent="שאלה "+(round.index+1)+" מתוך "+round.queue.length;
+  document.getElementById("streak").textContent=round.streak>1?("🔥 רצף "+round.streak):"";
+  document.getElementById("ask").textContent=q.dir===0?"כתוב מילה נרדפת ל:":"איזו מילה מתאימה למילה הנרדפת:";
+  document.getElementById("question").textContent=q.dir===0?q.w:q.s;
+  const input=document.getElementById("answer");input.value="";input.focus();
+  document.getElementById("feedback").textContent="";round.locked=false;
+}
+function norm(s){return s.trim().replace(/\s+/g," ")}
+function check(){
+  if(!round||round.locked)return;
+  const q=current();const expected=q.dir===0?q.s:q.w;
+  const given=norm(document.getElementById("answer").value);
+  if(!given)return;
+  const correct=given===norm(expected);round.locked=true;
+  const key=q.w+"/"+q.s;const prev=round.history[key];
+  round.history[key]={item:key,attempts:(prev?.attempts||0)+1,first_correct:prev?prev.first_correct:correct,misses:(prev?.misses||0)+(correct?0:1),hints:0};
+  if(correct){round.correct++;round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak)}
+  else{round.streak=0;if(round.mode==="training"&&!q.retry)round.queue.splice(Math.min(round.index+4,round.queue.length),0,{...q,retry:true})}
+  const fb=document.getElementById("feedback");
+  fb.innerHTML=correct?'<span class="good">נכון! ⭐</span>':'<span class="bad">לא בדיוק. הכתיב הנכון: <b>'+expected+'</b></span>';
+  setTimeout(()=>{round.index++;show()},correct?900:2200);
+}
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+function score(){return Object.values(round.history).filter(i=>i.first_correct).length}
+function finish(early){
+  if(!round)return;
+  const ended=new Date();const items=Object.values(round.history);const sc=score();
+  const completed=!early;
+  const expert=completed&&round.total>0&&sc/round.total>=0.9;
+  const oldRank=rankName(progress.experts);
+  progress.points+=round.correct*10;progress.streak=Math.max(progress.streak,round.bestStreak);
+  if(completed)progress.completed++;if(expert)progress.experts++;
+  for(const it of items){const p=progress.history[it.item]||{attempts:0,misses:0};p.attempts+=it.attempts;p.misses+=it.misses;progress.history[it.item]=p}
+  save();
+  const payload={game_id:"synonyms-hebrew",game_title:"טירת המילים הנרדפות",started_at:round.started.toISOString(),ended_at:ended.toISOString(),duration_sec:Math.max(0,Math.round((ended-round.started)/1000)),rounds:1,score:sc,max_score:round.total,items,strengths:items.filter(i=>i.first_correct).map(i=>i.item),struggles:items.filter(i=>i.misses>0).map(i=>i.item)};
+  try{fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"application/json","x-report-secret":REPORT_SECRET},body:JSON.stringify(payload),keepalive:true}).catch(()=>{})}catch(e){}
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("summary").classList.remove("hidden");
+  document.getElementById("scoreLine").textContent=sc+" / "+round.total+" ⭐";
+  const newRank=rankName(progress.experts);
+  document.getElementById("rankLine").textContent=newRank!==oldRank?("עלית מעמד! עכשיו אתה "+newRank+" 🎉"):("המעמד שלך: "+newRank);
+  const missed=items.filter(i=>i.misses>0);
+  document.getElementById("review").innerHTML=missed.length?("<b>כדאי לחזור על:</b><ul>"+missed.map(i=>"<li>"+i.item.replace("/", " — ")+"</li>").join("")+"</ul>"):"<div class='note'>בלי טעויות! 🏆</div>";
+  round=null;
+}
+renderHome();
+</script>
+</body>
+</html>
