@@ -119,6 +119,7 @@ Before every pack, run a contradiction check by hand and resolve or flag each hi
 19. Every place that serves food shows its `dishes` (planning 3.2) as a "מנות חובה" line.
 20. Swipe navigation: a horizontal swipe moves between days on the day screen and between tabs elsewhere, in the reading direction of the app's language (in RTL a swipe to the right goes forward). Swipes that start on a carousel, map or filter row stay with that element.
 21. The לינה tab: the booked stay with its photo, check-in and check-out; while the stay is not booked, the hotel options carousel (design-brief 1.4).
+22. Notes on every page: each day and each tab has a notes box saved on the device, and one button shares all notes as a single text (the share sheet, or a copy when sharing is unavailable), labeled by page, so the user can send them back for the plan.
 
 ### 4.4 Offline
 

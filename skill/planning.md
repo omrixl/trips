@@ -143,6 +143,10 @@ Verify again 7 days before departure, the day before, and every morning of the t
 11. **Use the stay to its end.** Plan the last morning around the official check-out time: the room, the pool and the grounds are paid for until then. Hand the room back earlier only when the next stop needs it, and say so in the plan. Arrival day starts at check-in, or with luggage left at reception.
 12. **Every meal is real.** Each meal slot is a verified place, the hotel's own restaurant, or a meal ordered to the room with its source. "Bring food from home" appears only when the user asked for it.
 13. **The weekly rest day.** Check what closes on the destination's weekly rest day and its eve (Shabbat in Israel from Friday afternoon, Sunday in much of Europe, Friday in some Muslim countries) as well as public holidays, and plan around them.
+14. **Balance the kinds of activity.** Spread sights, markets, food and evenings across the days, and do not repeat one kind every day. Wellness (hammam, spa, massage) gets one dedicated session, as a combined treatment, unless the user asks for more. When the user asks for shopping or markets, give them real time: at least two long blocks over the trip, one of them late in the trip, so they can go back to what they saw.
+15. **Keep the last full day close.** The last full day stays in or near the city, for markets, last visits and a final evening. Day trips and early pick-ups go early in the trip, on a morning that does not follow a late night out.
+16. **Fill the days.** After the rest limits in item 9, each day has a steady run of activities from the late-morning start to the evening plans. When a gap appears, add a verified nearby place: a museum, a palace, a garden or a viewpoint between the planned stops.
+17. **Offer help on the ground.** For destinations where driving or booking is hard, find two or three well-reviewed private drivers, concierge or local agencies that can handle transfers and bookings, with their review score, review count and a typical price, and show them in the app's הזמנות tab. Never contact them without the user's yes.
 
 ## 7. Lodging and getting around
 
