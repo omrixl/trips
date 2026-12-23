@@ -197,3 +197,9 @@ nav button{min-width:58px}
 .dish{margin:.35em 0;font-size:14px}
 .dish b{font-weight:700}
 main{touch-action:pan-y}
+
+.notes{margin:22px 20px 8px;padding:14px 16px}
+.notes h3{margin:0 0 8px;padding:0}
+.notes textarea{width:100%;box-sizing:border-box;min-height:84px;border-radius:12px;border:1px solid var(--line);background:#0003;color:var(--cream);font:inherit;padding:10px 12px;resize:vertical}
+.notes button{margin-top:10px;width:100%;min-height:44px;border-radius:12px;border:0;background:var(--saf);color:var(--bg2);font:inherit;font-weight:700;cursor:pointer}
+.notes .meta{margin:8px 0 0}

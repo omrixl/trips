@@ -160,7 +160,7 @@ function infoView() {
   const done = T.store.get('tasks', {});
   return `<header class="title">${status()}<h1>הזמנות</h1><p>טיסות, מסמכים ומה שנשאר לסגור</p></header>${frieze()}
     <h3>הזמנות ומסמכים</h3><ul class="rows">${(D.bookings || []).map(b => `<li class="glass"><span><b>${h(b.what)}</b><br><small>${h(b.when)}${b.ref ? ' · ' + h(b.ref) : ''}</small></span>${b.doc ? `<span class="links">${a('מסמך', T.blob(b.doc))}</span>` : ''}</li>`).join('')}</ul>
-    ${toBook()}
+    ${toBook()}${helpersView()}
     <h3>נשאר לסגור</h3><ul class="rows">${(D.tasks || []).map(t => `<li class="glass"><label><input type="checkbox" data-task="${esc(t.id)}" ${done[t.id] ? 'checked' : ''}> ${h(t.text)}</label></li>`).join('')}</ul>
     ${(D.sources || []).filter(l => l[1]).length ? `<h3>מקורות</h3><p class="links sec">${D.sources.filter(l => l[1]).map(l => a(l[0], l[1])).join('')}</p>` : ''}`;
 }
@@ -192,6 +192,31 @@ function pickView() {
         ${voteRow(id)}</article>`; }).join('')}</div>`;
 }
 
+/* ---- notes: one box per page, kept on this device, shared as one text to bring into the plan ---- */
+const TABNAME = { hotel: 'מלון', places: 'מקומות', pick: 'בחירה', info: 'הזמנות' };
+const noteKey = () => tab === 'today' ? 'day:' + view : tab;
+const noteLabel = k => k.startsWith('day:') ? ((D.days.find(d => 'day:' + d.date === k) || {}).title || k.slice(4)) : (TABNAME[k] || k);
+function notesBox() {
+  const all = T.store.get('notes', {}), k = noteKey(), n = Object.values(all).filter(v => v && v.trim()).length;
+  return `<section class="notes glass"><h3>הערות לעמוד הזה</h3>
+    <textarea data-note="${esc(k)}" rows="3" placeholder="מה לשנות, להוסיף או לבדוק כאן">${esc(all[k] || '')}</textarea>
+    <button class="go" data-share>שיתוף כל ההערות${n ? ` (${n})` : ''}</button>
+    <p class="meta" role="status">ההערות נשמרות במכשיר הזה. כדי שייכנסו לתכנון, משתפים אותן ושולחים בשיחה עם Claude.</p></section>`;
+}
+async function shareNotes(btn) {
+  const all = T.store.get('notes', {}), order = [...D.days.map(d => 'day:' + d.date), 'hotel', 'places', 'pick', 'info'];
+  const keys = Object.keys(all).filter(k => all[k] && all[k].trim()).sort((x, y) => order.indexOf(x) - order.indexOf(y));
+  const msg = btn.parentNode.querySelector('[role=status]');
+  if (!keys.length) { msg.textContent = 'עוד אין הערות לשיתוף.'; return; }
+  const text = 'הערות לתכנון ' + D.trip.title + '\n\n' + keys.map(k => noteLabel(k) + ':\n' + all[k].trim()).join('\n\n');
+  try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); msg.textContent = 'ההערות הועתקו. אפשר להדביק אותן בשיחה.'; }
+  catch (e) { if (e && e.name === 'AbortError') return; msg.textContent = 'לא הצלחתי לשתף. אפשר להעתיק את הטקסט מהתיבות.'; }
+}
+function helpersView() {
+  const Hs = D.helpers || []; if (!Hs.length) return '';
+  return `<h3>מי יכול לסגור את ההזמנות וההסעות</h3><ul class="rows">${Hs.map(x => `<li class="glass"><span><b>${h(x.name)}</b><br><small>${h([x.what, x.proof, x.price].filter(Boolean).join(' · '))}</small></span><span class="links">${a(x.label || 'ביקורות', x.url, 'go')}</span></li>`).join('')}</ul>`;
+}
+
 const status = () => [navigator.onLine ? '' : '<span class="chip">בלי אינטרנט, הכול שמור</span>', T.updated ? '<span class="chip hot">עודכן</span>' : ''].join('');
 const ICON = {
   today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"/><path d="M12 3v3M4.2 7.2l2 2M19.8 7.2l-2 2M2 19h20"/></svg>',
@@ -203,7 +228,7 @@ const ICON = {
 function draw(anim) {
   const T2 = { today: todayView, hotel: hotelView, places: placesView, pick: pickView, info: infoView }[tab] || todayView;
   const nb = (v, l) => `<button data-tab="${v}" aria-current="${v === tab}">${ICON[v]}<span>${l}</span></button>`;
-  $.innerHTML = `<main>${T2()}</main><nav aria-label="ניווט">${nb('today', 'היום')}${nb('hotel', 'מלון')}${nb('places', 'מקומות')}${nb('pick', 'בחירה')}${nb('info', 'הזמנות')}</nav>`;
+  $.innerHTML = `<main>${T2()}${notesBox()}</main><nav aria-label="ניווט">${nb('today', 'היום')}${nb('hotel', 'מלון')}${nb('places', 'מקומות')}${nb('pick', 'בחירה')}${nb('info', 'הזמנות')}</nav>`;
   if (!anim) $.querySelectorAll('.rise').forEach(e => e.classList.remove('rise'));
   const rail = document.getElementById('rail');
   if (rail) { const c = rail.children[hi]; if (c) rail.scrollLeft = c.offsetLeft - rail.offsetLeft - 20 * (getComputedStyle(rail).direction === 'rtl' ? -1 : 1);
@@ -213,6 +238,7 @@ function draw(anim) {
 }
 
 $.addEventListener('click', e => {
+  if (e.target.closest('[data-share]')) { shareNotes(e.target.closest('[data-share]')); return; }
   const t = e.target.closest('[data-tab]'), d = e.target.closest('[data-day]'), k = e.target.closest('[data-kind]'), v = e.target.closest('[data-hv]'), pf = e.target.closest('[data-pf]'), vo = e.target.closest('[data-vote]');
   if (t) { tab = t.dataset.tab; draw(true); scrollTo(0, 0); }
   else if (d) { view = d.dataset.day; draw(true); }
@@ -235,4 +261,7 @@ $.addEventListener('touchend', e => { if (!sw) return; const c = e.changedTouche
   else { const j = TABS.indexOf(tab) + step; if (j < 0 || j >= TABS.length) return; tab = TABS[j]; draw(true); scrollTo(0, 0); }
 }, { passive: true });
 $.addEventListener('change', e => { const id = e.target.dataset.task; if (id) T.store.set('tasks', { ...T.store.get('tasks', {}), [id]: e.target.checked }); });
+let noteT;
+$.addEventListener('input', e => { const k = e.target.dataset.note; if (k == null) return; const v = e.target.value;
+  clearTimeout(noteT); noteT = setTimeout(() => { const all = T.store.get('notes', {}); all[k] = v; T.store.set('notes', all); }, 300); });
 addEventListener('online', () => UI.refresh()); addEventListener('offline', () => UI.refresh());
