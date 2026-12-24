@@ -30,6 +30,19 @@ def unpack(enc, code, out):
 FOOD = {'מסעדה', 'קפה'}
 LIMIT = {'family': 120}   # minutes of driving a day before a warning; the first and last day get 60 more for the way there and back
 TRAVEL = re.compile(r'^נסיעה')
+WELL, SHOP = {'ספא'}, {'קניות'}
+LONG = 120   # minutes: a shopping or market stop this long counts as a real block (planning 6.14)
+NEAR = 30    # km from the stay (or the trip center): farther than this on the last full day is out of town (planning 6.15)
+
+def km(a, b):
+    import math
+    (la1, lo1), (la2, lo2) = [(math.radians(x), math.radians(y)) for x, y in (a, b)]
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+def length(s):
+    a, b = mins(s.get('t')), mins(s.get('end'))
+    return None if a is None or b is None else (b - a) % 1440
 
 def drive(s):
     """Minutes of travel into this stop: the stop's `min`, else the first number of minutes in `route`."""
@@ -58,7 +71,7 @@ def check(d, app=None, draft=False):
                 if o not in places: err.append(f'{where}: unknown place id {o} in options')
             if len(s.get('options', [])) > 2: warn.append(f'{where}: {len(s["options"])} alternatives. Choose: one backup, two at most (planning 6.6)')
             if not s.get('place') and TRAVEL.match(s.get('title') or ''): warn.append(f'{where}: travel is not a stop. Put mode and minutes in the next stop\'s route (planning 6.3)')
-            if soon and s.get('tag') == 'צריך להזמין': warn.append(f'{where}: still not booked a week before departure. Book it or switch to its backup (planning 8.6)')
+            if soon and s.get('tag') == 'צריך להזמין': warn.append(f'{where}: still not booked a week before departure. Book it or switch to its backup (planning 8.7)')
             total += drive(s)
         drives.append((day['date'], total))
         cap = LIMIT.get(t.get('profile'))
@@ -72,6 +85,7 @@ def check(d, app=None, draft=False):
         if not (p.get('links') or p.get('book', {}).get('url')): ready.append(f'{pid}: no link of its own, official site or map page (planning 2.3)')
         if not p.get('viral') and not p.get('viral_none'): ready.append(f'{pid}: no video. Use a less popular one, or set viral_none to what you searched (planning 3.1.8)')
         if p.get('kind') in FOOD and not p.get('dishes'): ready.append(f'{pid}: serves food but has no dishes (planning 3.2)')
+    balance(d, warn)
     per = 8 if t.get('profile') == 'family' else 12
     if len(places) > per * len(d['days']): warn.append(f"{len(places)} places for {len(d['days'])} days, above about {per} a day. Keep the list short and the plan decided (planning 3)")
     if app:
@@ -90,6 +104,23 @@ def check(d, app=None, draft=False):
         'נהיגה: ' + ' · '.join(f'{x[8:10]}.{x[5:7]} {m} דק׳' for x, m in drives),
         f'עוד לא הוזמן: {sum(1 for day in d["days"] for s in day["stops"] if s.get("tag") == "צריך להזמין")} · משימות פתוחות: {len(d.get("tasks", []))}',
         f'אזהרות: {len(warn) + (len(ready) if draft else 0)}'])
+
+def balance(d, warn):
+    """The schedule checks of planning 6.14 and 6.15: one wellness day, real shopping time, a last full day close by."""
+    places, days, t = d.get('places', {}), d['days'], d['trip']
+    kind = lambda s: places.get(s.get('place'), {}).get('kind')
+    well = [day['date'] for day in days if any(kind(s) in WELL for s in day['stops'])]
+    if len(well) > 1: warn.append(f"wellness on {len(well)} days ({', '.join(well)}). One combined session unless the user asked for more (planning 6.14)")
+    shop = 'קניות' in (t.get('opening', {}).get('reason') or []) or any(kind(s) in SHOP for day in days for s in day['stops'])
+    if shop and len(days) >= 3:
+        blocks = [i for i, day in enumerate(days) for s in day['stops'] if kind(s) in SHOP and (length(s) or 0) >= LONG]
+        if len(blocks) < 2: warn.append(f'{len(blocks)} long shopping or market blocks (at least {LONG} minutes). Give at least two (planning 6.14)')
+        elif max(blocks) < len(days) // 2: warn.append('no long shopping or market block in the second half of the trip, so there is no going back to what they saw (planning 6.14)')
+    if len(days) >= 3:
+        last = days[-2]; homes = [x['coords'] for x in d.get('stays', []) if x.get('coords')] or ([t['center']] if t.get('center') else [])
+        far = [places[s['place']]['name'] for s in last['stops'] if s.get('place') in places and places[s['place']].get('coords') and homes
+               and min(km(places[s['place']]['coords'], h) for h in homes) > NEAR]
+        if far: warn.append(f"{last['date']}: the last full day goes out of town ({', '.join(far)}). Keep it in or near the city and move the outing earlier (planning 6.15)")
 
 def pack(src, code, enc, *flags):
     tj, data, blobs, body, summary = os.path.join(src, 'trip.json'), {}, {}, b'', ''
