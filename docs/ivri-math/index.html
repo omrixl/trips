@@ -55,7 +55,7 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function fmt(n){return n.toLocaleString("en-US")}
 const WORDS=[[305040,"שלוש מאות וחמישה אלף וארבעים"],[472806,"ארבע מאות שבעים ושניים אלף שמונה מאות ושש"],[1000000,"מיליון"],[609003,"שש מאות ותשעה אלף ושלוש"],[78050,"שבעים ושמונה אלף וחמישים"],[914200,"תשע מאות וארבעה עשר אלף ומאתיים"]];
 function gen(skill){
- if(skill==="place"){const n=R(120000,989999),s=String(n),i=R(0,5),d=+s[i],val=d*Math.pow(10,5-i);
+ if(skill==="place"){let n,s,i,d,tries=0;do{n=R(120000,989999);s=String(n);i=R(0,5);d=+s[i];tries++}while(s.split(String(d)).length>2&&tries<50);const val=d*Math.pow(10,5-i);
   return{skill,ask:"ערך הספרה",q:"מה הערך של הספרה "+d+" במספר "+fmt(n)+"?",a:val,exp:"הספרה "+d+" נמצאת במקום של "+fmt(Math.pow(10,5-i))+", לכן ערכה "+fmt(val)+"."};}
  if(skill==="words"){const w=pick(WORDS);return{skill,ask:"כתיבה בספרות",q:"כתוב בספרות: "+w[1],a:w[0],exp:w[1]+" = "+fmt(w[0])+"."};}
  if(skill==="order"){const t=R(0,3);let a,b,c;
@@ -84,7 +84,7 @@ function gen(skill){
 }
 const SKILLS=["place","words","order","concepts","estimate","word"];
 function start(mode){const total=mode==="mock"?20:12;const queue=[];
- for(let i=0;i<total;i++)queue.push(gen(SKILLS[i%SKILLS.length]));
+ const seenQ=new Set();for(let i=0;i<total;i++){let q,t=0;do{q=gen(SKILLS[i%SKILLS.length]);t++}while(seenQ.has(q.q)&&t<30);seenQ.add(q.q);queue.push(q);}
  queue.sort(()=>Math.random()-.5);
  round={mode,started:new Date(),queue,index:0,total,history:{},streak:0,bestStreak:0,correct:0,locked:false,qStart:Date.now()};
  document.getElementById("home").classList.add("hidden");document.getElementById("summary").classList.add("hidden");
@@ -102,7 +102,7 @@ function show(){const q=current();if(!q)return finish(false);
 function check(){if(!round||round.locked)return;const q=current();
  const given=parseFloat(document.getElementById("answer").value.replace(/,/g,""));if(isNaN(given))return;
  const correct=q.tol?Math.abs(given-q.a)<=Math.max(10,Math.abs(q.a)*q.tol):given===q.a;
- round.locked=true;const key=q.skill+"|"+q.q;const prev=round.history[key];
+ round.locked=true;const key=q.skill+"|"+q.q+"|"+round.index;const prev=round.history[key];
  round.history[key]={item:q.skill,attempts:(prev?.attempts||0)+1,first_correct:prev?prev.first_correct:correct,misses:(prev?.misses||0)+(correct?0:1),hints:0,response_ms:Date.now()-round.qStart};
  if(correct){round.correct++;round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak)}
  else{round.streak=0;if(round.mode==="training"&&!q.retry)round.queue.splice(Math.min(round.index+4,round.queue.length),0,{...gen(q.skill),retry:true});}
