@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טירת המספרים הטבעיים</title>
+<style>
+:root{--bg:#1b1035;--card:#2a1a52;--gold:#f5c451;--cream:#fff6e0;--muted:#cbb8ff;--good:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3b2370,var(--bg));color:var(--cream);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}.hero{text-align:center;padding:28px 12px 8px}.owl{font-size:64px;line-height:1}
+h1{color:var(--gold);font-size:34px;margin:10px 0 4px}.sub{color:var(--muted)}
+.card{background:var(--card);border:1px solid #4a3485;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+button{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px}
+.primary{background:var(--gold);color:#2a1a00}.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+.rank{display:flex;justify-content:space-between}.bar{height:12px;background:#1b1035;border-radius:99px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--gold))}
+.q{font-size:30px;text-align:center;color:var(--gold);margin:16px 0 4px;font-weight:800;line-height:1.5}.ask{text-align:center;color:var(--muted)}
+input{width:100%;padding:16px;font-size:26px;text-align:center;border-radius:14px;border:2px solid #4a3485;background:#1b1035;color:var(--cream);margin-top:14px;direction:ltr}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}.feedback{text-align:center;font-size:19px;min-height:56px;margin-top:12px;line-height:1.5}
+.good{color:var(--good)}.bad{color:var(--bad)}.big{font-size:44px;text-align:center;color:var(--gold);font-weight:800}
+.note{text-align:center;color:var(--muted);margin-top:10px}ul{line-height:1.9}.hidden{display:none}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="owl">🦉</div><h1>טירת המספרים הטבעיים</h1>
+<div class="sub">שלום עברי! הינשוף מחכה לך בשער הטירה</div>
+<div class="sub">מבחן מתמטיקה · יום ראשון 27/12 · מספרים טבעיים, חוברת עמ׳ 7–73</div></div>
+<div class="card" id="home">
+<div class="rank"><span id="rankName"></span><span id="points"></span></div>
+<div class="bar"><i id="rankBar"></i></div><div class="note" id="rankNext"></div>
+<button class="primary" onclick="start('training')">סיבוב אימון 🏰 (12 שאלות)</button>
+<button class="ghost" onclick="start('mock')">מבחן לדוגמה (20 שאלות)</button>
+<div class="note">במבחן האמיתי מותר להיעזר בספר ובמחברת. כאן מתרגלים בלי.</div>
+<div class="note">הזיכרון והמעמדות נשמרים בטלפון ובדפדפן הזה</div></div>
+<div class="card hidden" id="play">
+<div class="meta"><span id="progress"></span><span id="timer"></span><span id="streak"></span></div>
+<div class="ask" id="ask"></div><div class="q" id="question"></div>
+<input id="answer" inputmode="numeric" autocomplete="off" placeholder="?">
+<div class="feedback" id="feedback"></div>
+<button class="primary" id="checkBtn" onclick="check()">בדיקה</button>
+<button class="ghost" onclick="finish(true)">סיום מוקדם</button></div>
+<div class="card hidden" id="summary">
+<div class="big" id="scoreLine"></div><div class="note" id="rankLine"></div><div id="review"></div>
+<div class="note">סיכום נשלח לאבא אוטומטית 📩</div>
+<button class="primary" onclick="location.reload()">עוד סיבוב</button></div>
+</div><script>
+const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report";
+const REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
+const KEY="math-natural-castle-progress-v1";
+let progress=load(),round=null,timerInt=null;
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"null");if(p&&p.version===1)return p}catch(e){}return{version:1,points:0,streak:0,completed:0,experts:0,history:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function rankName(e){return e>=10?"פרופסור 🎓":e>=5?"אלוף 🏆":"קוסם מתלמד 🪄"}
+function renderHome(){document.getElementById("rankName").textContent="המעמד שלך: "+rankName(progress.experts);
+document.getElementById("points").textContent=progress.points+" נקודות ⭐";
+const next=progress.experts>=10?null:progress.experts>=5?10:5;
+document.getElementById("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
+document.getElementById("rankNext").textContent=next?("עוד "+(next-progress.experts)+" סיבובי מומחה למעמד הבא"):"הגעת למעמד הגבוה ביותר!";}
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fmt(n){return n.toLocaleString("en-US")}
+const WORDS=[[305040,"שלוש מאות וחמישה אלף וארבעים"],[472806,"ארבע מאות שבעים ושניים אלף שמונה מאות ושש"],[1000000,"מיליון"],[609003,"שש מאות ותשעה אלף ושלוש"],[78050,"שבעים ושמונה אלף וחמישים"],[914200,"תשע מאות וארבעה עשר אלף ומאתיים"]];
+function gen(skill){
+ if(skill==="place"){const n=R(120000,989999),s=String(n),i=R(0,5),d=+s[i],val=d*Math.pow(10,5-i);
+  return{skill,ask:"ערך הספרה",q:"מה הערך של הספרה "+d+" במספר "+fmt(n)+"?",a:val,exp:"הספרה "+d+" נמצאת במקום של "+fmt(Math.pow(10,5-i))+", לכן ערכה "+fmt(val)+"."};}
+ if(skill==="words"){const w=pick(WORDS);return{skill,ask:"כתיבה בספרות",q:"כתוב בספרות: "+w[1],a:w[0],exp:w[1]+" = "+fmt(w[0])+"."};}
+ if(skill==="order"){const t=R(0,3);let a,b,c;
+  if(t===0){a=R(3,40);b=R(3,12);c=R(3,9);return{skill,ask:"סדר פעולות",q:a+" + "+b+" × "+c+" = ?",a:a+b*c,exp:"קודם כפל: "+b+"×"+c+"="+b*c+", ואז "+a+"+"+b*c+"="+(a+b*c)+"."};}
+  if(t===1){a=R(3,20);b=R(3,15);c=R(3,9);return{skill,ask:"סדר פעולות",q:"("+a+" + "+b+") × "+c+" = ?",a:(a+b)*c,exp:"קודם סוגריים: "+a+"+"+b+"="+(a+b)+", ואז ×"+c+"="+(a+b)*c+"."};}
+  if(t===2){b=R(3,12);c=R(3,9);a=b*c+R(10,90);return{skill,ask:"סדר פעולות",q:a+" − "+b*c+" ÷ "+c+" = ?",a:a-b,exp:"קודם חילוק: "+(b*c)+"÷"+c+"="+b+", ואז "+a+"−"+b+"="+(a-b)+"."};}
+  a=R(6,15);b=R(6,12);c=R(5,30);return{skill,ask:"סדר פעולות",q:a+" × "+b+" − "+c+" = ?",a:a*b-c,exp:"קודם כפל: "+a+"×"+b+"="+(a*b)+", ואז −"+c+"="+(a*b-c)+"."};}
+ if(skill==="concepts"){const t=R(0,5);let a,b;
+  if(t===0){a=R(21,89);b=R(12,78);return{skill,ask:"מושגים",q:"מהו הסכום של "+a+" ו־"+b+"?",a:a+b,exp:"סכום הוא תוצאת חיבור: "+a+"+"+b+"="+(a+b)+"."};}
+  if(t===1){a=R(45,99);b=R(12,44);return{skill,ask:"מושגים",q:"מהו ההפרש בין "+a+" ל־"+b+"?",a:a-b,exp:"הפרש הוא תוצאת חיסור: "+a+"−"+b+"="+(a-b)+"."};}
+  if(t===2){a=R(6,19);b=R(4,15);return{skill,ask:"מושגים",q:"מהי המכפלה של "+a+" ב־"+b+"?",a:a*b,exp:"מכפלה היא תוצאת כפל: "+a+"×"+b+"="+(a*b)+"."};}
+  if(t===3){b=R(4,15);a=b*R(5,16);return{skill,ask:"מושגים",q:"מהי המנה של "+a+" ב־"+b+"?",a:a/b,exp:"מנה היא תוצאת חילוק: "+a+"÷"+b+"="+(a/b)+"."};}
+  if(t===4){a=R(4,15);b=R(6,30);return{skill,ask:"מושגים",q:"כמה זה פי "+a+" מ־"+b+"?",a:a*b,exp:"פי "+a+" פירושו כפול "+a+": "+b+"×"+a+"="+(a*b)+"."};}
+  a=R(20,90);b=R(5,19);return{skill,ask:"מושגים",q:"כמה זה "+b+" ב־"+a+" פחות?",a:a-b,exp:"ב־"+b+" פחות פירושו מינוס "+b+": "+a+"−"+b+"="+(a-b)+"."};}
+ if(skill==="estimate"){const t=R(0,2);
+  if(t===0){const a=R(11,49),b=R(11,29);return{skill,ask:"אומדן בלבד, בלי לחשב בדיוק",q:a+" × "+b+" ≈ ?",a:Math.round(a/10)*10*Math.round(b/10)*10,tol:0.35,exp:"מעגלים: "+a+"≈"+Math.round(a/10)*10+", "+b+"≈"+Math.round(b/10)*10+", והמכפלה בקירוב "+fmt(Math.round(a/10)*10*Math.round(b/10)*10)+"."};}
+  if(t===1){const a=R(210,890),b=R(120,690);return{skill,ask:"אומדן בלבד, בלי לחשב בדיוק",q:a+" + "+b+" ≈ ?",a:Math.round((a+b)/100)*100,tol:0.2,exp:"מעגלים למאות: "+a+"≈"+Math.round(a/100)*100+", "+b+"≈"+Math.round(b/100)*100+", ובקירוב "+fmt(Math.round((a+b)/100)*100)+"."};}
+  const a=R(31,89),b=R(6,9);return{skill,ask:"אומדן בלבד, בלי לחשב בדיוק",q:a+" × "+b+" ≈ ?",a:Math.round(a/10)*10*b,tol:0.25,exp:"מעגלים: "+a+"≈"+Math.round(a/10)*10+", ואז ×"+b+" בקירוב "+fmt(Math.round(a/10)*10*b)+"."};}
+ // word problems
+ const t=R(0,3);
+ if(t===0){const boxes=R(4,9),per=R(12,36),sold=R(10,40);return{skill,ask:"סיפור חשבוני",q:"בחנות "+boxes+" ארגזים, בכל ארגז "+per+" בקבוקים. נמכרו "+sold+" בקבוקים. כמה בקבוקים נשארו?",a:boxes*per-sold,exp:boxes+"×"+per+"="+boxes*per+", פחות "+sold+" = "+(boxes*per-sold)+"."};}
+ if(t===1){const n=R(3,8),price=R(45,110);return{skill,ask:"סיפור חשבוני",q:"לעברי 1,000 ש״ח. הוא קנה "+n+" משחקים ב־"+price+" ש״ח כל אחד. כמה כסף נשאר לו?",a:1000-n*price,exp:n+"×"+price+"="+(n*price)+", ו־1,000−"+(n*price)+"="+(1000-n*price)+"."};}
+ if(t===2){const rows=R(6,18),per=R(14,32),extra=R(5,40);return{skill,ask:"סיפור חשבוני",q:"באולם "+rows+" שורות, בכל שורה "+per+" כיסאות. הוסיפו "+extra+" כיסאות. כמה כיסאות יש עכשיו?",a:rows*per+extra,exp:rows+"×"+per+"="+(rows*per)+", ועוד "+extra+" = "+(rows*per+extra)+"."};}
+ const total=R(8,20)*R(6,15),groups=R(4,10);const per=Math.floor(total/groups);const tot=per*groups;
+ return{skill,ask:"סיפור חשבוני",q:"מחלקים "+tot+" מדבקות שווה בשווה בין "+groups+" ילדים. כמה מדבקות יקבל כל ילד?",a:per,exp:tot+"÷"+groups+"="+per+"."};
+}
+const SKILLS=["place","words","order","concepts","estimate","word"];
+function start(mode){const total=mode==="mock"?20:12;const queue=[];
+ for(let i=0;i<total;i++)queue.push(gen(SKILLS[i%SKILLS.length]));
+ queue.sort(()=>Math.random()-.5);
+ round={mode,started:new Date(),queue,index:0,total,history:{},streak:0,bestStreak:0,correct:0,locked:false,qStart:Date.now()};
+ document.getElementById("home").classList.add("hidden");document.getElementById("summary").classList.add("hidden");
+ document.getElementById("play").classList.remove("hidden");
+ clearInterval(timerInt);timerInt=setInterval(()=>{const s=Math.floor((Date.now()-round.started)/1000);
+ document.getElementById("timer").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},500);
+ show();}
+function current(){return round.queue[round.index]}
+function show(){const q=current();if(!q)return finish(false);
+ document.getElementById("progress").textContent="שאלה "+(round.index+1)+" מתוך "+round.queue.length;
+ document.getElementById("streak").textContent=round.streak>1?("🔥 רצף "+round.streak):"";
+ document.getElementById("ask").textContent=q.ask;document.getElementById("question").textContent=q.q;
+ const input=document.getElementById("answer");input.value="";input.focus();
+ document.getElementById("feedback").textContent="";round.locked=false;round.qStart=Date.now();}
+function check(){if(!round||round.locked)return;const q=current();
+ const given=parseFloat(document.getElementById("answer").value.replace(/,/g,""));if(isNaN(given))return;
+ const correct=q.tol?Math.abs(given-q.a)<=Math.max(10,Math.abs(q.a)*q.tol):given===q.a;
+ round.locked=true;const key=q.skill+"|"+q.q;const prev=round.history[key];
+ round.history[key]={item:q.skill,attempts:(prev?.attempts||0)+1,first_correct:prev?prev.first_correct:correct,misses:(prev?.misses||0)+(correct?0:1),hints:0,response_ms:Date.now()-round.qStart};
+ if(correct){round.correct++;round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak)}
+ else{round.streak=0;if(round.mode==="training"&&!q.retry)round.queue.splice(Math.min(round.index+4,round.queue.length),0,{...gen(q.skill),retry:true});}
+ const fb=document.getElementById("feedback");
+ fb.innerHTML=correct?'<span class="good">נכון! ⭐</span><br>'+q.exp:'<span class="bad">לא בדיוק. התשובה: <b>'+fmt(q.a)+'</b></span><br>'+q.exp;
+ setTimeout(()=>{round.index++;show()},correct?1600:3400);}
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+function finish(early){if(!round)return;clearInterval(timerInt);
+ const ended=new Date();const bySkill={};
+ for(const it of Object.values(round.history)){const s=bySkill[it.item]||{item:it.item,attempts:0,misses:0,first_correct:true};
+  s.attempts+=it.attempts;s.misses+=it.misses;s.first_correct=s.first_correct&&it.first_correct;bySkill[it.item]=s;}
+ const items=Object.values(bySkill);
+ const sc=Object.values(round.history).filter(i=>i.first_correct).length;
+ const completed=!early;const expert=completed&&round.total>0&&sc/round.total>=0.9;
+ const oldRank=rankName(progress.experts);
+ progress.points+=round.correct*10;progress.streak=Math.max(progress.streak,round.bestStreak);
+ if(completed)progress.completed++;if(expert)progress.experts++;
+ for(const it of items){const p=progress.history[it.item]||{attempts:0,misses:0};p.attempts+=it.attempts;p.misses+=it.misses;progress.history[it.item]=p}
+ save();
+ const names={place:"ערך הספרה",words:"כתיבה בספרות",order:"סדר פעולות",concepts:"מושגים",estimate:"אומדן",word:"סיפורים חשבוניים"};
+ const payload={game_id:"math-natural-numbers",game_title:"טירת המספרים הטבעיים",started_at:round.started.toISOString(),ended_at:ended.toISOString(),duration_sec:Math.max(0,Math.round((ended-round.started)/1000)),rounds:1,score:sc,max_score:round.total,items,strengths:items.filter(i=>i.misses===0).map(i=>names[i.item]),struggles:items.filter(i=>i.misses>0).map(i=>names[i.item])};
+ try{fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"application/json","x-report-secret":REPORT_SECRET},body:JSON.stringify(payload),keepalive:true}).catch(()=>{})}catch(e){}
+ document.getElementById("play").classList.add("hidden");document.getElementById("summary").classList.remove("hidden");
+ document.getElementById("scoreLine").textContent=sc+" / "+round.total;
+ document.getElementById("rankLine").textContent=(expert?"סיבוב מומחה! ":"")+"המעמד שלך: "+rankName(progress.experts)+(rankName(progress.experts)!==oldRank?" 🎉 עלית מעמד!":"");
+ const weak=items.filter(i=>i.misses>0);
+ document.getElementById("review").innerHTML=weak.length?("<ul>"+weak.map(i=>"<li>לחזור על: "+names[i.item]+"</li>").join("")+"</ul>"):'<div class="note">הכול נכון בניסיון ראשון! 🏆</div>';
+ round=null;}
+renderHome();
+</script></body></html>
