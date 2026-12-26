@@ -1,4 +1,4 @@
-const V='57e3589c9f',FILES=["./", "app.js", "core.js", "data.enc", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
+const V='64e4d1e3cd',FILES=["./", "app.js", "core.js", "data.enc", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest", "style.css"];
 // Caches belong to the whole site, so every name carries this app's own path. Never touch another trip's caches.
 const P='trip:'+new URL(self.registration.scope).pathname+':',APP=P+V,EXT=P+'ext';
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
