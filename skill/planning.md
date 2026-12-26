@@ -34,7 +34,7 @@ Ask before researching, in short rounds that are quick to answer on a phone.
 
 ### 2.1 The opening round
 
-Every trip starts with the same seven questions, in this order, in one round. Each one comes already filled with a default, so the user only changes what is different this time.
+Every trip starts with the same eight questions, in this order, in one round. Each one comes already filled with a default, so the user only changes what is different this time.
 
 | Question | Answer type | Default |
 |---|---|---|
@@ -45,18 +45,19 @@ Every trip starts with the same seven questions, in this order, in one round. Ea
 | What the room must have | Multi-select: bathtub, hammam, spa, pool, balcony, plus free text | The last trip |
 | Budget per night for the stay | One range in the profile's display currency, as 3 or 4 bands to tap | The last trip, else the profile's budget rule |
 | Pace | One of: relaxed, balanced, full | The last trip, else the profile's default day |
+| Getting around and who books | Multi-select: on foot, taxis and ride apps, rental car, private driver, a local agent or concierge who handles bookings | The last trip |
 
 1. **Defaults.** Read the previous answers from the profile's "last opening round" block. Mark each default as such ("כמו בטיול הקודם") so the user sees what was assumed.
 2. **One answer only.** For the budget and the pace, recommend one option for this trip with a one-line reason (the destination's prices, who travels, the trip type), and show the others.
 3. **Save.** After the user answers, overwrite the "last opening round" block in the profile with the answers, as section 10 describes. This block holds defaults for the next trip, not lasting preferences, so it is the one trip choice that is saved to the profile. The room must-haves change from trip to trip: they live only in this block, never as a lasting lodging rule.
-4. **Use.** The answers set the traveler profile, the trip type, the lodging search (section 7) and the day shape (section 6). Store them in `trip.opening` in the trip's data.
+4. **Use.** The answers set the traveler profile, the trip type, the lodging search (section 7), the day shape (section 6) and how the user gets around (7.5). A private driver or a local agent in the answer means 6.17 applies. Store them in `trip.opening` in the trip's data.
 
 ### 2.2 The rounds after it
 
 | Round | Purpose | Ask about |
 |---|---|---|
-| 1. Opening | The fixed frame | The seven questions in 2.1 |
-| 2. This trip | Priorities this time | Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape. Must-do and must-avoid. Lodging area if not booked. Budget exceptions beyond the stay. How to get around |
+| 1. Opening | The fixed frame | The eight questions in 2.1 |
+| 2. This trip | Priorities this time | Been there before, what to skip or repeat. What is already booked (ask for the confirmations). Any day that must differ from the default day shape. Must-do and must-avoid. Lodging area if not booked. Budget exceptions beyond the stay |
 | 3. Profile | What only this profile needs | The questions listed for the profile in profile section 3 |
 | 4. Shortlist | React to real options | After research: the best candidates per category, each with its score and one line of why. The user keeps, drops, or marks must |
 | 5. Approvals | Before money or code | Each booking (section 8). The design stills (technical section 6) |
@@ -143,10 +144,10 @@ Verify again 7 days before departure, the day before, and every morning of the t
 11. **Use the stay to its end.** Plan the last morning around the official check-out time: the room, the pool and the grounds are paid for until then. Hand the room back earlier only when the next stop needs it, and say so in the plan. Arrival day starts at check-in, or with luggage left at reception.
 12. **Every meal is real.** Each meal slot is a verified place, the hotel's own restaurant, or a meal ordered to the room with its source. "Bring food from home" appears only when the user asked for it.
 13. **The weekly rest day.** Check what closes on the destination's weekly rest day and its eve (Shabbat in Israel from Friday afternoon, Sunday in much of Europe, Friday in some Muslim countries) as well as public holidays, and plan around them.
-14. **Balance the kinds of activity.** Spread sights, markets, food and evenings across the days, and do not repeat one kind every day. Wellness (hammam, spa, massage) gets one dedicated session, as a combined treatment, unless the user asks for more. When the user asks for shopping or markets, give them real time: at least two long blocks over the trip, one of them late in the trip, so they can go back to what they saw.
-15. **Keep the last full day close.** The last full day stays in or near the city, for markets, last visits and a final evening. Day trips and early pick-ups go early in the trip, on a morning that does not follow a late night out.
+14. **Balance the kinds of activity.** Spread sights, markets, food and evenings across the days, and do not repeat one kind every day. Wellness (hammam, spa, massage) gets one dedicated session, as a combined treatment, unless the user asks for more. When the user asks for shopping or markets, give them real time: at least two long blocks over the trip, one of them late in the trip, so they can go back to what they saw. `trip.py pack` warns on wellness on more than one day and on fewer than two long shopping or market blocks.
+15. **Keep the last full day close.** The last full day stays in or near the city, for markets, last visits and a final evening. Day trips and early pick-ups go early in the trip, on a morning that does not follow a late night out. `trip.py pack` warns when the last full day goes out of town.
 16. **Fill the days.** After the rest limits in item 9, each day has a steady run of activities from the late-morning start to the evening plans. When a gap appears, add a verified nearby place: a museum, a palace, a garden or a viewpoint between the planned stops.
-17. **Offer help on the ground.** For destinations where driving or booking is hard, find two or three well-reviewed private drivers, concierge or local agencies that can handle transfers and bookings, with their review score, review count and a typical price, and show them in the app's הזמנות tab. Never contact them without the user's yes.
+17. **Offer help on the ground.** When the opening round asks for a private driver or a local agent, or the destination makes driving or booking hard, find two or three well-reviewed private drivers, concierge or local agencies that can handle transfers and bookings, with their review score, review count and a typical price, and show them in the app's הזמנות tab. Never contact them without the user's yes.
 
 ## 7. Lodging and getting around
 
@@ -154,16 +155,17 @@ Verify again 7 days before departure, the day before, and every morning of the t
 2. **The room must-haves come first.** Before a hotel is recommended, check it against the room must-haves from the opening round (2.1), on the hotel's own site, for the room type you priced. This includes every hotel the user sends. A hotel that fails goes to `dropped` with the missing item named; when the user sent it, tell them in one line what it lacks.
 3. Spread the options across the user's whole budget range: one near the bottom, one near the top, the rest between, each a different style (hotel, riad or boutique, design, classic, modern). Never cluster them in a narrow band.
 4. The hotel's location is part of the plan: the midday rest only works if the hotel is close to where the days happen.
-5. Choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
+5. Start from the opening round's answer on getting around (2.1), then choose transport per trip type and say it in the plan: walking first in cities, taxis and ride apps for evenings, a rental car only where the trip needs one. Check which ride apps work at the destination.
 
 ## 8. Bookings
 
 1. Present each booking for approval on its own: place, date, hour, party size, price or deposit, cancellation terms. Book only what was approved.
 2. Book in the browser when you control one signed in as the user. The user enters payment details and one-time codes personally.
 3. After booking: save the confirmation into the trip's files (technical section 2.3), set the stop's tag and the place's `book.status`, add a line to `bookings`, publish.
-4. What could not be booked becomes a line in `tasks`, with what the user needs to do and by when.
-5. Record where each place is booked (official site, booking platform, phone or walk-in only) in `book`, for every place that takes bookings, whether or not it is booked yet.
-6. **Anchors are booked a week ahead.** An anchor is a stop the day is built around: a ticketed experience, a reserved meal, a guided activity. Seven days before departure every anchor is booked or confirmed in writing, or the plan switches to its verified backup and says so. Bring the open ones to the user well before that, each with its deadline. `trip.py pack` warns on a stop still tagged צריך להזמין inside the last week.
+4. **Confirm in the first message.** When a venue or supplier offers a date or says it is available, the first draft reply asks to confirm the booking and asks for the cancellation terms in the same message. Do not send a separate request to hold the date first: it costs a round and the draft goes stale once they answer. Before writing a reply, read their latest message, and rewrite any draft that their answer made stale.
+5. What could not be booked becomes a line in `tasks`, with what the user needs to do and by when.
+6. Record where each place is booked (official site, booking platform, phone or walk-in only) in `book`, for every place that takes bookings, whether or not it is booked yet.
+7. **Anchors are booked a week ahead.** An anchor is a stop the day is built around: a ticketed experience, a reserved meal, a guided activity. Seven days before departure every anchor is booked or confirmed in writing, or the plan switches to its verified backup and says so. Bring the open ones to the user well before that, each with its deadline. `trip.py pack` warns on a stop still tagged צריך להזמין inside the last week.
 
 ## 9. During the trip
 
@@ -185,7 +187,7 @@ The profile is a living file. Update it whenever the user tells you something la
 ## 11. Done means
 
 1. A full `trip.py pack` (without `--draft`) passes with no errors, and every warning is resolved or explained to the user.
-2. Every scheduled place was verified within 7 days of departure, and every anchor is booked or switched to its backup (8.6).
+2. Every scheduled place was verified within 7 days of departure, and every anchor is booked or switched to its backup (8.7).
 3. The user approved the plan, each booking, and the design.
 4. The app is published, the live link was checked (technical 5.1), it opens offline on the user's phone, and the widget shows the next stop.
 5. The user got the link with the Add to Home Screen steps and the handover summary (technical 4.6 and 5.1).

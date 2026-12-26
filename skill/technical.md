@@ -56,7 +56,7 @@ Put files next to `trip.json` in `work/<slug>/` and refer to them by relative pa
 |---|---|
 | Errors, both modes | A stop without a valid time. A stop or an option pointing to an unknown place. Any place without `verified.on` and `verified.src`. A scheduled place without `coords` |
 | Ready errors, full pack only | A place without `photo`. A place without a link of its own (`links` or `book.url`). A place without `viral`, unless `viral_none` says what was searched. A place that serves food without `dishes`. An `app.js` or `style.css` that still carries the starter marker (section 6) |
-| Warnings | Idle gaps above 45 minutes. A travel-only stop ("נסיעה…") instead of a `route`. More than two `options` on a stop. A family day above the driving limit (planning 6.10). A stop still tagged צריך להזמין in the last week. Verification older than 7 days before departure. An unscheduled place without `coords` |
+| Warnings | Idle gaps above 45 minutes. A travel-only stop ("נסיעה…") instead of a `route`. More than two `options` on a stop. A family day above the driving limit (planning 6.10). A stop still tagged צריך להזמין in the last week. Wellness on more than one day, fewer than two long shopping or market blocks, or none in the second half of the trip, and a last full day that goes out of town (planning 6.14, 6.15). Verification older than 7 days before departure. An unscheduled place without `coords` |
 
 Before every pack, run a contradiction check by hand and resolve or flag each hit to the user: stop times against booking times (check-in, check-out, workshop slots), a stop or place marked booked against the open tasks list, check-out against the morning's stops (planning 6.11), and any stop whose food, tickets or transport source is unnamed.
 
