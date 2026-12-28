@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ספריית הדקדוק</title>
+<style>
+:root{--bg:#1b1035;--card:#2a1a52;--gold:#f5c451;--cream:#fff6e0;--muted:#cbb8ff;--good:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3b2370,var(--bg));color:var(--cream);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}.hero{text-align:center;padding:28px 12px 8px}.owl{font-size:64px;line-height:1}
+h1{color:var(--gold);font-size:34px;margin:10px 0 4px}.sub{color:var(--muted);line-height:1.6}
+.card{background:var(--card);border:1px solid #4a3485;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+button{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px;min-height:56px}
+.primary{background:var(--gold);color:#2a1a00}.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+.opt{background:#1b1035;color:var(--cream);border:2px solid #4a3485;direction:ltr;font-size:22px}
+.opt.right{border-color:var(--good);color:var(--good)}.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.rank{display:flex;justify-content:space-between}.bar{height:12px;background:#1b1035;border-radius:99px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--gold))}
+.q{font-size:30px;text-align:center;color:var(--gold);margin:16px 0 4px;font-weight:800;line-height:1.5;direction:ltr}
+.pic{font-size:72px;text-align:center;line-height:1.2}
+.ask{text-align:center;color:var(--muted);font-size:18px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}.feedback{text-align:center;font-size:19px;min-height:56px;margin-top:12px;line-height:1.5}
+.good{color:var(--good)}.bad{color:var(--bad)}.big{font-size:44px;text-align:center;color:var(--gold);font-weight:800;direction:ltr}
+.note{text-align:center;color:var(--muted);margin-top:10px;line-height:1.6}ul{line-height:1.9}.hidden{display:none}
+.built{min-height:58px;background:#1b1035;border:2px dashed #4a3485;border-radius:14px;padding:14px;font-size:24px;text-align:center;direction:ltr;color:var(--gold);font-weight:700}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;direction:ltr}
+.chip{width:auto;padding:12px 18px;margin:0;background:#3b2370;color:var(--cream);border:2px solid var(--gold);font-size:21px}
+.chip:disabled{opacity:.25}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="owl">🦉</div><h1>ספריית הדקדוק</h1>
+<div class="sub">שלום עברי! הינשוף מחכה לך בספריית הטירה 📚</div>
+<div class="sub">בוחן דקדוק באנגלית · יום שני 11/1/2027<br>כינויי גוף · am / is / are · have / has · משפטים לפי תמונה</div></div>
+<div class="card" id="home">
+<div class="rank"><span id="rankName"></span><span id="points"></span></div>
+<div class="bar"><i id="rankBar"></i></div><div class="note" id="rankNext"></div>
+<button class="primary" onclick="start('training')">סיבוב אימון 🏰 (12 שאלות)</button>
+<button class="ghost" onclick="start('mock')">מבחן לדוגמה (20 שאלות)</button>
+<div class="note">טעות? לא נורא — השאלה תחזור שוב בסיבוב 💪</div>
+<div class="note">הזיכרון והמעמדות נשמרים בטלפון ובדפדפן הזה</div></div>
+<div class="card hidden" id="play">
+<div class="meta"><span id="progress"></span><span id="timer"></span><span id="streak"></span></div>
+<div class="ask" id="ask"></div><div class="pic hidden" id="pic"></div><div class="q" id="question"></div>
+<div id="opts"></div>
+<div id="buildZone" class="hidden"><div class="built" id="built"></div><div class="bank" id="bank"></div>
+<button class="ghost" onclick="undoWord()">מחק מילה אחרונה ↩️</button>
+<button class="primary" id="checkBuildBtn" onclick="checkBuild()">בדיקה</button></div>
+<div class="feedback" id="feedback"></div>
+<button class="ghost" onclick="finish(true)">סיום מוקדם</button></div>
+<div class="card hidden" id="summary">
+<div class="big" id="scoreLine"></div><div class="note" id="rankLine"></div><div id="review"></div>
+<div class="note">סיכום נשלח לאבא אוטומטית 📩</div>
+<button class="primary" onclick="location.reload()">עוד סיבוב</button></div>
+</div><script>
+const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report";
+const REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
+const KEY="english-grammar-library-progress-v1";
+let progress=load(),round=null,timerInt=null,builtWords=[];
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||"null");if(p&&p.version===1)return p}catch(e){}return{version:1,points:0,streak:0,completed:0,experts:0,history:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function rankName(e){return e>=10?"פרופסור 🎓":e>=5?"אלוף 🏆":"קוסם מתלמד 🪄"}
+function renderHome(){document.getElementById("rankName").textContent="המעמד שלך: "+rankName(progress.experts);
+document.getElementById("points").textContent=progress.points+" נקודות ⭐";
+const next=progress.experts>=10?null:progress.experts>=5?10:5;
+document.getElementById("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
+document.getElementById("rankNext").textContent=next?("עוד "+(next-progress.experts)+" סיבובי מומחה למעמד הבא"):"הגעת למעמד הגבוה ביותר!";}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const BE={I:"am",you:"are",we:"are",they:"are",he:"is",she:"is",it:"is"};
+const BE_HE={am:"עם I תמיד am",is:"עם he / she / it תמיד is",are:"עם you / we / they תמיד are"};
+const SUBJ=["I","you","we","they","he","she","it"];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+/* pronoun replacement: [sentence with ___, answer, hebrew why] */
+const PRON=[
+["___ am a good student. (I)","I","כשמדברים על עצמי אומרים I, ועם I בא am."],
+["___ are my best friend. (you)","You","כשפונים למישהו אומרים you."],
+["___ are in class ה1. (we)","We","כשמדברים על עצמי ועוד אנשים אומרים we."],
+["___ are playing outside. (the boys)","They","על כמה אנשים אחרים אומרים they."],
+["___ is my brother. (Tom)","He","על בן אחד אומרים he."],
+["___ is my sister. (Dana)","She","על בת אחת אומרים she."],
+["___ is a cute cat. (the cat)","It","על חיה או חפץ אומרים it."],
+["___ is tall. (my father)","He","על אבא, בן אחד, אומרים he."],
+["___ is a teacher. (my mother)","She","על אמא, בת אחת, אומרים she."],
+["___ are happy today. (my friends and I)","We","אני והחברים שלי = we."],
+["___ are at school. (the girls)","They","על כמה בנות אומרים they."],
+["___ is red. (the ball)","It","על חפץ אומרים it."]];
+const ADJ=["happy","tall","hungry","ready","kind","funny","strong","quiet"];
+const PLACE=["at school","at home","in the park","in class"];
+const NOUN=[["a dog","🐶"],["a cat","🐱"],["a book","📖"],["a ball","⚽"],["a bike","🚲"],["an apple","🍎"],["a pencil","✏️"],["a hat","🎩"]];
+function opts3(correct,pool){const others=shuffle(pool.filter(x=>x!==correct)).slice(0,2);return shuffle([correct,...others])}
+function gen(skill){
+ if(skill==="pronouns"){const p=pick(PRON);
+  return{skill,ask:"בחר את כינוי הגוף הנכון",q:p[0],options:opts3(p[1],["I","You","We","They","He","She","It"]),a:p[1],exp:p[2]};}
+ if(skill==="be"){const s=pick(SUBJ),adj=pick(ADJ),be=BE[s];
+  return{skill,ask:"בחר: am / is / are",q:cap(s)+" ___ "+adj+".",options:shuffle(["am","is","are"]),a:be,exp:BE_HE[be]+": "+cap(s)+" "+be+" "+adj+"."};}
+ if(skill==="be_neg"){const s=pick(SUBJ),adj=pick(ADJ),be=BE[s];
+  const right=be+" not";
+  const wrongs=["am","is","are"].filter(x=>x!==be).map(x=>x+" not");
+  return{skill,ask:"בחר את הצורה הנכונה בשלילה (עם not)",q:cap(s)+" ___ "+adj+". ✋",options:shuffle([right,...wrongs]),a:right,
+   exp:"בשלילה מוסיפים not אחרי "+be+": "+cap(s)+" "+be+" not "+adj+". ("+BE_HE[be]+")"};}
+ if(skill==="be_q"){const s=pick(SUBJ.filter(x=>x!=="I")),adj=pick(ADJ),be=BE[s];
+  if(Math.random()<0.5)return{skill,ask:"בחר את מילת השאלה הנכונה",q:"___ "+s+" "+adj+"?",options:shuffle(["Am","Is","Are"]),a:cap(be),
+   exp:"בשאלה ה־"+be+" בא ראשון: "+cap(be)+" "+s+" "+adj+"? ("+BE_HE[be]+")"};
+  const right=cap(be)+" "+s+" "+adj+"?";
+  const wrongs=[cap(s)+" "+be+" "+adj+"?",cap(be)+" "+adj+" "+s+"?"];
+  return{skill,ask:"בחר את השאלה הנכונה",q:"❓",options:shuffle([right,...wrongs]),a:right,
+   exp:"בשאלה הסדר הוא: "+be+" + נושא + תואר. "+right};}
+ if(skill==="have"){const s=pick(SUBJ),n=pick(NOUN),has=(s==="he"||s==="she"||s==="it");
+  const form=has?"has":"have";
+  if(Math.random()<0.4){const neg=has?"does not have":"do not have";
+   const wrong=has?"do not have":"does not have";
+   return{skill,ask:"בחר את הצורה הנכונה בשלילה",q:cap(s)+" ___ "+n[0]+". ✋",options:shuffle([neg,wrong,has?"has not":"have not"]),a:neg,
+    exp:"בשלילה: "+cap(s)+" "+neg+" "+n[0]+". עם he/she/it אומרים does not have, עם השאר do not have."};}
+  return{skill,ask:"בחר: have / has",q:cap(s)+" ___ "+n[0]+".",options:shuffle(["have","has"]),a:form,
+   exp:(has?"עם he / she / it אומרים has":"עם I / you / we / they אומרים have")+": "+cap(s)+" "+form+" "+n[0]+"."};}
+ /* picture sentence building */
+ const kind=Math.random();
+ if(kind<0.5){const n=pick(NOUN),adj=pick(ADJ);
+  const words=["The",n[0].split(" ")[1],"is",adj];
+  return{skill,ask:"בנה משפט לפי התמונה — לחץ על המילים בסדר הנכון",pic:n[1],q:"",build:words,
+   exp:"המשפט: "+words.join(" ")+". על חפץ או חיה אומרים it, ולכן is."};}
+ const who=pick([["She","👧"],["He","👦"],["They","👧👦"],["We","🧑‍🤝‍🧑"]]),n=pick(NOUN);
+ const form=(who[0]==="She"||who[0]==="He")?"has":"have";
+ const words=[who[0],form,...n[0].split(" ")];
+ return{skill,ask:"בנה משפט לפי התמונה — לחץ על המילים בסדר הנכון",pic:who[1]+" "+n[1],q:"",build:words,
+  exp:"המשפט: "+words.join(" ")+". "+(form==="has"?"עם he/she אומרים has.":"עם we/they אומרים have.")};
+}
+const SKILLS=["pronouns","be","be_neg","be_q","have","picture"];
+const NAMES={pronouns:"כינויי גוף",be:"am/is/are בחיוב",be_neg:"am/is/are בשלילה",be_q:"am/is/are בשאלה",have:"have/has",picture:"משפטים לפי תמונה"};
+function start(mode){const total=mode==="mock"?20:12;const queue=[];const seen=new Set();
+ for(let i=0;i<total;i++){let q,t=0;do{q=gen(SKILLS[i%SKILLS.length]);t++}
+  while(seen.has(q.skill+"|"+q.q+"|"+(q.build?q.build.join(" "):q.a))&&t<40);
+  seen.add(q.skill+"|"+q.q+"|"+(q.build?q.build.join(" "):q.a));q.id=i;queue.push(q);}
+ queue.sort(()=>Math.random()-.5);
+ round={mode,started:new Date(),queue,index:0,total,history:{},streak:0,bestStreak:0,correct:0,locked:false,qStart:Date.now()};
+ document.getElementById("home").classList.add("hidden");document.getElementById("summary").classList.add("hidden");
+ document.getElementById("play").classList.remove("hidden");
+ clearInterval(timerInt);timerInt=setInterval(()=>{const s=Math.floor((Date.now()-round.started)/1000);
+ document.getElementById("timer").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},500);
+ show();}
+function current(){return round.queue[round.index]}
+function show(){const q=current();if(!q)return finish(false);
+ document.getElementById("progress").textContent="שאלה "+(round.index+1)+" מתוך "+round.queue.length;
+ document.getElementById("streak").textContent=round.streak>1?("🔥 רצף "+round.streak):"";
+ document.getElementById("ask").textContent=q.ask;
+ const pic=document.getElementById("pic");
+ if(q.pic){pic.textContent=q.pic;pic.classList.remove("hidden")}else pic.classList.add("hidden");
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";round.locked=false;round.qStart=Date.now();
+ const opts=document.getElementById("opts"),bz=document.getElementById("buildZone");
+ if(q.build){opts.innerHTML="";bz.classList.remove("hidden");builtWords=[];renderBuilt();
+  const bank=document.getElementById("bank");bank.innerHTML="";
+  shuffle(q.build).forEach(w=>{const b=document.createElement("button");b.className="chip";b.textContent=w;
+   b.onclick=()=>{if(round.locked)return;b.disabled=true;builtWords.push(w);renderBuilt()};bank.appendChild(b)});}
+ else{bz.classList.add("hidden");opts.innerHTML="";
+  q.options.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;
+   b.onclick=()=>answer(o===q.a,b);opts.appendChild(b)});}}
+function renderBuilt(){document.getElementById("built").textContent=builtWords.length?builtWords.join(" "):"…"}
+function undoWord(){if(round.locked||!builtWords.length)return;const w=builtWords.pop();renderBuilt();
+ const chips=[...document.querySelectorAll("#bank .chip")];
+ const c=chips.find(c=>c.disabled&&c.textContent===w);if(c)c.disabled=false;}
+function checkBuild(){const q=current();if(!q||round.locked)return;
+ if(builtWords.length!==q.build.length)return;
+ answer(builtWords.join(" ")===q.build.join(" "),null);}
+function answer(correct,btn){if(!round||round.locked)return;const q=current();round.locked=true;
+ const key=q.id;const prev=round.history[key];
+ round.history[key]={item:q.skill,attempts:(prev?.attempts||0)+1,first_correct:prev?prev.first_correct:correct,
+  misses:(prev?.misses||0)+(correct?0:1),hints:0,response_ms:Date.now()-round.qStart};
+ if(btn){btn.classList.add(correct?"right":"wrong");
+  if(!correct)[...document.querySelectorAll(".opt")].forEach(b=>{if(b.textContent===q.a)b.classList.add("right")});}
+ if(correct){round.correct++;round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak)}
+ else{round.streak=0;if(round.mode==="training"&&!q.retry)
+  round.queue.splice(Math.min(round.index+4,round.queue.length),0,{...q,retry:true});}
+ const fb=document.getElementById("feedback");
+ fb.innerHTML=correct?'<span class="good">נכון! ⭐</span><br>'+q.exp
+  :'<span class="bad">לא בדיוק.</span><br>'+q.exp;
+ setTimeout(()=>{round.index++;show()},correct?1700:3600);}
+function finish(early){if(!round)return;clearInterval(timerInt);
+ const ended=new Date();const bySkill={};
+ for(const it of Object.values(round.history)){const s=bySkill[it.item]||{item:it.item,attempts:0,misses:0,first_correct:true};
+  s.attempts+=it.attempts;s.misses+=it.misses;s.first_correct=s.first_correct&&it.first_correct;bySkill[it.item]=s;}
+ const items=Object.values(bySkill);
+ const sc=Object.values(round.history).filter(i=>i.first_correct).length;
+ const completed=!early;const expert=completed&&round.total>0&&sc/round.total>=0.9;
+ const oldRank=rankName(progress.experts);
+ progress.points+=round.correct*10;progress.streak=Math.max(progress.streak,round.bestStreak);
+ if(completed)progress.completed++;if(expert)progress.experts++;
+ for(const it of items){const p=progress.history[it.item]||{attempts:0,misses:0};p.attempts+=it.attempts;p.misses+=it.misses;progress.history[it.item]=p}
+ save();
+ const payload={game_id:"english-grammar-jan",game_title:"ספריית הדקדוק — בוחן אנגלית 11/1/2027",
+  started_at:round.started.toISOString(),ended_at:ended.toISOString(),
+  duration_sec:Math.max(0,Math.round((ended-round.started)/1000)),rounds:1,score:sc,max_score:round.total,items,
+  strengths:items.filter(i=>i.misses===0).map(i=>NAMES[i.item]),
+  struggles:items.filter(i=>i.misses>0).map(i=>NAMES[i.item])};
+ if(new URLSearchParams(location.search).get("test")==="1")payload.test=true;
+ try{fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"application/json","x-report-secret":REPORT_SECRET},body:JSON.stringify(payload),keepalive:true}).catch(()=>{})}catch(e){}
+ document.getElementById("play").classList.add("hidden");document.getElementById("summary").classList.remove("hidden");
+ document.getElementById("scoreLine").textContent=sc+" / "+round.total;
+ document.getElementById("rankLine").textContent=(expert?"סיבוב מומחה! ":"")+"המעמד שלך: "+rankName(progress.experts)+(rankName(progress.experts)!==oldRank?" 🎉 עלית מעמד!":"");
+ const weak=items.filter(i=>i.misses>0);
+ document.getElementById("review").innerHTML=weak.length?("<ul>"+weak.map(i=>"<li>לחזור על: "+NAMES[i.item]+"</li>").join("")+"</ul>"):'<div class="note">הכול נכון בניסיון ראשון! 🏆</div>';
+ round=null;}
+renderHome();
+</script></body></html>
