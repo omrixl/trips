@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>היכל הדקדוק — בוחן אנגלית 11/1/2027</title>
+<title>היכל הדקדוק — משחק קסמים באנגלית</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#f3e9d2;
 background:radial-gradient(700px 420px at 15% 0,#4361ee88,transparent 70%),radial-gradient(700px 420px at 85% 10%,#ff5d8f66,transparent 70%),radial-gradient(900px 500px at 50% -10%,#3d4a63 0,#232c3d 45%,#14101d 100%);min-height:100vh}
@@ -60,20 +60,20 @@ color:#f3e9d2;padding:14px 22px;border-radius:999px;font-size:1.1rem;z-index:9;b
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
 .toprow{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .iconbtn{background:none;border:1px solid #8a6d3b;color:#e8cf9a;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
-.score{font-size:3.2rem;font-weight:bold;text-align:center;color:#e8cf9a;direction:ltr}
+.picOpt{font-size:3.4rem!important;padding:14px!important}.matchGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr;position:relative;z-index:1}.matchBtn{padding:16px 10px;border-radius:12px;border:2px solid #8a6d3b;background:#241631;color:#f3e9d2;font-size:1.35rem;font-weight:bold;cursor:pointer;font-family:inherit}.matchBtn.sel{border-color:#ffd166;background:#5a3a1a}.matchBtn.done{background:#2e5d43;opacity:.75}.matchBtn.err{background:#7a2436}.slot{display:inline-block;min-width:90px;border-bottom:4px dashed #ff5d8f;color:#ff5d8f}.dragHint{text-align:center;color:#ffe8c2;font-size:1.15rem;margin:8px 0}.score{font-size:3.2rem;font-weight:bold;text-align:center;color:#e8cf9a;direction:ltr}
 .note{text-align:center;color:#ffe8c2;font-size:1.15rem;line-height:1.6}
 ul{text-align:right;line-height:1.9;font-size:1.3rem}
 @media(max-width:520px){.stageBtn{width:66px;height:66px;font-size:1.8rem}h1{font-size:2.1rem}.prompt{font-size:1.75rem}.opt{font-size:1.4rem;padding:17px 10px}.stage b{font-size:1.05rem}.stage span{font-size:.95rem}}.stageBtn{width:56px;height:56px;font-size:1.35rem}h1{font-size:1.55rem}.prompt{font-size:1.3rem}}
 </style></head><body><div class="wrap"><div class="card" id="card">
 <div class="toprow"><button class="iconbtn" id="muteBtn" aria-label="סאונד">🔊</button>
-<span class="note">בוחן דקדוק · 11/1/2027</span></div>
+<span class="note">✨ משחק קסמים באנגלית ✨</span></div>
 <section id="home">
 <h1>🕯️ היכל הדקדוק</h1>
 <p class="sub">אסוף את ארבעת הפרסים הקסומים, עברי! סיים שלב כדי לזכות בפרס שלו ולפתוח את הבא. ✨</p>
 <div class="rank" id="rankLine"></div><div class="bar"><i id="rankBar"></i></div>
 <div class="wands" id="wandShelf"></div>
 <div class="map" id="map"></div>
-<button class="big" id="examBtn">📜 מבחן לדוגמה — 20 שאלות כמו בבוחן</button>
+<button class="big" id="challengeBtn">🏰 אתגר הקוסם הגדול — 20 אתגרים מעורבים וקשים</button>
 <p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לזכות בפרס ולעבור.<br>
 ההתקדמות נשמרת על המכשיר הזה. סיכום נשלח לאבא אוטומטית.</p>
 </section>
@@ -84,7 +84,7 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 <p class="sub" id="instruction"></p>
 <div class="visual hidden" id="visual"></div>
 <div class="prompt" id="prompt"></div>
-<div id="choiceArea" class="opts"></div>
+<div id="choiceArea" class="opts"></div><div id="extraArea"></div>
 <div id="buildArea" class="hidden"><div class="built" id="built"></div>
 <div class="chips" id="chips"></div>
 <button class="big" id="checkBuild">בדוק את המשפט</button>
@@ -122,58 +122,128 @@ He:["Percy Jackson","Harry Styles","Assi Azar","Harry Potter","Drake","Dvir"],
 She:["the English teacher","Noa Kirel","Dana","Cinderella","Linoy Ashram","Shir"],
 It:["the jellyfish","the chair","the horse","the lamp","the ticket"]};
 const PRON_HE={I:"אני",You:"אתה / אתם",We:"אנחנו",They:"הם",He:"הוא",She:"היא",It:"זה (חפץ או חיה)"};
-function qPronoun(tier){const pool=tier===0?["He","She","It"]:tier===1?["They","We","He","She"]:Object.keys(PRONOUN_GROUPS);const ans=rnd(pool);const who=rnd(PRONOUN_GROUPS[ans]);
+const PRON_PIC={He:"👦",She:"👧",It:"🐶",They:"👦👧",We:"🧑‍🤝‍🧑",You:"🫵"};
+function pronPick(tier){const pool=tier===0?["He","She","It"]:tier===1?["They","We","He","She"]:Object.keys(PRONOUN_GROUPS);
+ const ans=rnd(pool);return{ans,who:rnd(PRONOUN_GROUPS[ans])}}
+function qPronoun(tier,method){const{ans,who}=pronPick(tier);
  const opts=shuffle([ans,...shuffle(Object.keys(PRONOUN_GROUPS).filter(x=>x!==ans)).slice(0,3)]);
+ const exp="התשובה היא "+ans+" ("+PRON_HE[ans]+"), כי מדובר ב־"+who+".";
+ if(method==="drag")return{skill:"pronouns",kind:"drag",instruction:"גרור את הכינוי הנכון אל המשבצת, או הקש עליו",
+  prompt:who+"  →  ___",options:opts,answer:ans,exp};
+ if(method==="pic")return{skill:"pronouns",kind:"choice",instruction:"איזו תמונה מתאימה לכינוי?",
+  prompt:ans,options:shuffle([PRON_PIC[ans],...shuffle(Object.values(PRON_PIC).filter(x=>x!==PRON_PIC[ans])).slice(0,3)]),
+  answer:PRON_PIC[ans],exp:ans+" פירושו "+PRON_HE[ans]+".",picOpts:true};
+ if(method==="tf"){const wrong=rnd(Object.keys(PRONOUN_GROUPS).filter(x=>x!==ans));
+  const shown=Math.random()<.5?ans:wrong;const truth=shown===ans;
+  return{skill:"pronouns",kind:"tf",instruction:"נכון או לא נכון?",
+   prompt:who+"  →  "+shown,answer:truth?"נכון":"לא נכון",exp}};
+ if(method==="match"){const keys=shuffle(tier===0?["He","She","It"]:Object.keys(PRONOUN_GROUPS)).slice(0,3);
+  const pairs=keys.map(k=>[rnd(PRONOUN_GROUPS[k]),k]);
+  return{skill:"pronouns",kind:"match",instruction:"התאם כל שם לכינוי שלו, בהקשה על זוגות",
+   prompt:"",pairs,answer:"match",exp:"כל שם הוחלף בכינוי הנכון: "+pairs.map(p=>p[0]+" → "+p[1]).join(" · ")+"."}}
  return{skill:"pronouns",kind:"choice",instruction:"איזה כינוי גוף מחליף את השמות?",
- prompt:who+"  →  ___",options:opts,answer:ans,
- exp:"התשובה היא "+ans+" ("+PRON_HE[ans]+"), כי מדובר ב־"+who+"."}}
+  prompt:who+"  →  ___",options:opts,answer:ans,exp}}
 const TOBE_SUBJ=[["I","am"],["You","are"],["We","are"],["They","are"],["He","is"],["She","is"],["It","is"],
 ["Dana","is"],["Tom and Ben","are"],["My dog","is"],["The students","are"],["My sister","is"]];
 const TOBE_COMP=["happy","at school","my friend","in the garden","very tall","hungry","ready","at home","a good student","funny"];
-function qToBe(tier){const pool=tier===0?TOBE_SUBJ.slice(0,7):TOBE_SUBJ;const[subj,verb]=rnd(pool);const comp=rnd(TOBE_COMP);const form=tier===0?"+":tier===1?rnd(["+","+","-"]):rnd(["-","?","?"]);
- if(form==="+")return{skill:"tobe",kind:"choice",instruction:"בחר את המילה הנכונה",
-  prompt:subj+" ___ "+comp+".",options:shuffle(["am","is","are"]),answer:verb,
-  exp:"עם "+subj+" אומרים "+verb+"."};
- if(form==="-"){const neg=verb==="am"?"am not":verb+" not";
-  return{skill:"tobe",kind:"choice",instruction:"בחר את צורת השלילה הנכונה",
-  prompt:subj+" ___ "+comp+".",options:shuffle(["am not","is not","are not"]),answer:neg,
-  exp:"בשלילה: "+subj+" "+neg+" "+comp+"."}};
- const cap=verb[0].toUpperCase()+verb.slice(1);
- return{skill:"tobe",kind:"choice",instruction:"בחר את מילת השאלה הנכונה",
-  prompt:"___ "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?",options:shuffle(["Am","Is","Are"]),answer:cap,
-  exp:"בשאלה הופכים את הסדר: "+cap+" "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?"}}
+const TOBE_PIC=[["😊","She is happy"],["🏫","We are at school"],["🌳","They are in the garden"],["🏠","I am at home"],["🐶","It is a dog"],["👧","She is my friend"]];
+function qToBe(tier,method){
+ if(method==="match"){const rows=shuffle([["I","am"],["She","is"],["They","are"],["He","is"],["We","are"]]).slice(0,3);
+  return{skill:"tobe",kind:"match",instruction:"התאם כל אחד למילה שלו, בהקשה על זוגות",prompt:"",
+   pairs:rows,answer:"match",exp:"I am · he/she/it is · you/we/they are."}}
+ if(method==="pic"){const[vis,sent]=rnd(TOBE_PIC);
+  const others=shuffle(TOBE_PIC.filter(x=>x[1]!==sent)).slice(0,3).map(x=>x[1]);
+  return{skill:"tobe",kind:"choice",instruction:"איזה משפט מתאר את התמונה?",prompt:"",visual:vis,
+   options:shuffle([sent,...others]),answer:sent,exp:"המשפט שמתאר את התמונה: "+sent+"."}}
+ const pool=tier===0?TOBE_SUBJ.slice(0,7):TOBE_SUBJ;const[subj,verb]=rnd(pool);const comp=rnd(TOBE_COMP);
+ const form=tier===0?"+":tier===1?rnd(["+","+","-"]):rnd(["-","?","?"]);
+ let prompt,answer,options,exp;
+ if(form==="+"){prompt=subj+" ___ "+comp+".";answer=verb;options=["am","is","are"];
+  exp="עם "+subj+" אומרים "+verb+"."}
+ else if(form==="-"){const neg=verb==="am"?"am not":verb+" not";
+  prompt=subj+" ___ "+comp+".";answer=neg;options=["am not","is not","are not"];
+  exp="בשלילה: "+subj+" "+neg+" "+comp+"."}
+ else{const cap=verb[0].toUpperCase()+verb.slice(1);
+  prompt="___ "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?";answer=cap;options=["Am","Is","Are"];
+  exp="בשאלה הופכים את הסדר: "+cap+" "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?"}
+ if(method==="drag")return{skill:"tobe",kind:"drag",instruction:"גרור את המילה הנכונה אל המשבצת, או הקש עליה",
+  prompt,options:shuffle(options),answer,exp};
+ if(method==="tf"){const wrong=rnd(options.filter(o=>o!==answer));
+  const shown=Math.random()<.5?answer:wrong;const truth=shown===answer;
+  return{skill:"tobe",kind:"tf",instruction:"המשפט נכון או לא נכון?",
+   prompt:prompt.replace("___",shown),answer:truth?"נכון":"לא נכון",exp}}
+ return{skill:"tobe",kind:"choice",instruction:"בחר את המילה הנכונה",prompt,options:shuffle(options),answer,exp}}
 const HAVE_SUBJ=[["I","have"],["You","have"],["We","have"],["They","have"],["He","has"],["She","has"],
 ["Dana","has"],["Tom and Ben","have"],["My sister","has"],["The students","have"]];
 const HAVE_OBJ=["a red ball","a new bike","two pencils","a small dog","an English book","a blue hat","three apples","a big bag"];
-function qHave(tier){const[subj,verb]=rnd(HAVE_SUBJ);const obj=rnd(HAVE_OBJ);const form=tier===0?"+":tier===1?rnd(["+","-"]):rnd(["-","?","?"]);
- const third=verb==="has";
- if(form==="+")return{skill:"havehas",kind:"choice",instruction:"בחר have או has",
-  prompt:subj+" ___ "+obj+".",options:shuffle(["have","has"]),answer:verb,
-  exp:"עם "+subj+" אומרים "+verb+"." };
- if(form==="-"){const neg=third?"does not have":"do not have";
-  return{skill:"havehas",kind:"choice",instruction:"בחר את צורת השלילה הנכונה",
-  prompt:subj+" ___ "+obj+".",options:shuffle(["does not have","do not have","does not has"]),answer:neg,
-  exp:"בשלילה: "+subj+" "+neg+" "+obj+". שים לב: אחרי does תמיד have."}};
- const q=third?"Does":"Do";
- return{skill:"havehas",kind:"choice",instruction:"בחר את מילת השאלה הנכונה",
-  prompt:"___ "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"?",options:shuffle(["Do","Does"]),answer:q,
-  exp:"בשאלה: "+q+" "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"? אחרי does תמיד have."}}
+const HAVE_PIC=[["⚽","She has a red ball"],["🚲","He has a new bike"],["🐶","They have a small dog"],["🎩","She has a blue hat"],["🍎","We have three apples"],["📚","He has an English book"]];
+function qHave(tier,method){
+ if(method==="match"){const rows=shuffle([["I","have"],["She","has"],["They","have"],["He","has"],["We","have"]]).slice(0,3);
+  return{skill:"havehas",kind:"match",instruction:"התאם כל אחד למילה שלו, בהקשה על זוגות",prompt:"",
+   pairs:rows,answer:"match",exp:"I/you/we/they have · he/she has."}}
+ if(method==="pic"){const[vis,sent]=rnd(HAVE_PIC);
+  const others=shuffle(HAVE_PIC.filter(x=>x[1]!==sent)).slice(0,3).map(x=>x[1]);
+  return{skill:"havehas",kind:"choice",instruction:"איזה משפט מתאר את התמונה?",prompt:"",visual:vis,
+   options:shuffle([sent,...others]),answer:sent,exp:"המשפט שמתאר את התמונה: "+sent+"."}}
+ const[subj,verb]=rnd(HAVE_SUBJ);const obj=rnd(HAVE_OBJ);
+ const form=tier===0?"+":tier===1?rnd(["+","-"]):rnd(["-","?","?"]);
+ const third=verb==="has";let prompt,answer,options,exp;
+ if(form==="+"){prompt=subj+" ___ "+obj+".";answer=verb;options=["have","has"];
+  exp="עם "+subj+" אומרים "+verb+"."}
+ else if(form==="-"){const neg=third?"does not have":"do not have";
+  prompt=subj+" ___ "+obj+".";answer=neg;options=["does not have","do not have","does not has"];
+  exp="בשלילה: "+subj+" "+neg+" "+obj+". שים לב: אחרי does תמיד have."}
+ else{const q=third?"Does":"Do";
+  prompt="___ "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"?";answer=q;options=["Do","Does"];
+  exp="בשאלה: "+q+" "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"? אחרי does תמיד have."}
+ if(method==="drag")return{skill:"havehas",kind:"drag",instruction:"גרור את המילה הנכונה אל המשבצת, או הקש עליה",
+  prompt,options:shuffle(options),answer,exp};
+ if(method==="tf"){const wrong=rnd(options.filter(o=>o!==answer));
+  const shown=Math.random()<.5?answer:wrong;const truth=shown===answer;
+  return{skill:"havehas",kind:"tf",instruction:"המשפט נכון או לא נכון?",
+   prompt:prompt.replace("___",shown),answer:truth?"נכון":"לא נכון",exp}}
+ return{skill:"havehas",kind:"choice",instruction:"בחר את המילה הנכונה",prompt,options:shuffle(options),answer,exp}}
 const BUILD=[["🐶","She has a small dog"],["🐱","He has a black cat"],["📚","We have two English books"],
 ["⚽","They have a red ball"],["🚲","I have a new bike"],["🍎","She has three apples"],
 ["✏️","He has a blue pencil"],["🎩","It is a funny hat"],["🏫","We are at school"],
 ["😊","She is very happy"],["🌳","They are in the garden"],["🐴","It is a tall horse"],
 ["🎒","You have a big bag"],["👧","Dana is my friend"],["👦","Ben is a good student"],
-["🏠","We are at home"],["🍌","He has two bananas"],["🚗","They have a fast car"],["🐶","My sister has a small white dog"],["📚","The students have new English books today"],["🌳","Tom and Ben are in the big garden"],["🎒","She does not have a blue bag"],["🏫","Are you ready for school today"]];
-function qBuild(tier){const pool=BUILD.filter(b=>{const n=b[1].split(" ").length;return tier===0?n<=4:tier===1?n===5:n>=5});const[vis,sent]=rnd(pool);const words=sent.split(" ");
+["🏠","We are at home"],["🍌","He has two bananas"],["🚗","They have a fast car"],
+["🐶","My sister has a small white dog"],["📚","The students have new English books today"],
+["🌳","Tom and Ben are in the big garden"],["🎒","She does not have a blue bag"],
+["🏫","Are you ready for school today"]];
+function buildPick(tier){const pool=BUILD.filter(b=>{const n=b[1].split(" ").length;
+ return tier===0?n<=4:tier===1?n===5:n>=5});return rnd(pool)}
+function qBuild(tier,method){const[vis,sent]=buildPick(tier);const words=sent.split(" ");
+ const exp="המשפט הנכון: "+sent+".";
+ if(method==="pic"){const others=shuffle(BUILD.filter(b=>b[1]!==sent)).slice(0,3).map(b=>b[1]);
+  return{skill:"builder",kind:"choice",instruction:"איזה משפט מתאר את התמונה?",prompt:"",visual:vis,
+   options:shuffle([sent,...others]),answer:sent,exp}}
+ if(method==="tf"){const w=[...words];let shown=sent,truth=true;
+  if(Math.random()<.5&&w.length>2){[w[1],w[2]]=[w[2],w[1]];shown=w.join(" ");truth=shown===sent}
+  return{skill:"builder",kind:"tf",instruction:"המשפט בנוי נכון או לא נכון?",prompt:shown+".",
+   answer:truth?"נכון":"לא נכון",exp}}
+ if(method==="match"){const rows=shuffle(BUILD).slice(0,3).map(b=>[b[0],b[1]]);
+  return{skill:"builder",kind:"match",instruction:"התאם כל תמונה למשפט שלה, בהקשה על זוגות",prompt:"",
+   pairs:rows,answer:"match",exp:"כל תמונה הותאמה למשפט שלה."}}
+ if(method==="drag")return{skill:"builder",kind:"build",instruction:"גרור את המילים לסדר הנכון, או הקש עליהן לפי הסדר",
+  prompt:"",visual:vis,options:shuffle(words),answer:sent,exp};
  return{skill:"builder",kind:"build",instruction:"בנה משפט תקין לפי התמונה, בלחיצה על המילים בסדר הנכון",
- prompt:"",visual:vis,options:shuffle(words),answer:sent,
- exp:"המשפט הנכון: "+sent+"."}}
+  prompt:"",visual:vis,options:shuffle(words),answer:sent,exp}}
 const GEN={pronouns:qPronoun,tobe:qToBe,havehas:qHave,builder:qBuild};
-function makeQuestions(skill,n,exam){const out=[],seen=new Set();let guard=0;
- while(out.length<n&&guard++<3000){const i=out.length;const tier=exam?(i<1?1:2):(i<2?0:i<5?1:2);
-  const q=GEN[skill](tier);const k=q.prompt+"|"+q.answer;
+const METHODS={pronouns:["choice","pic","drag","tf","match","choice","drag","tf"],
+ tobe:["choice","drag","pic","tf","match","choice","drag","tf"],
+ havehas:["choice","drag","pic","tf","match","choice","drag","tf"],
+ builder:["build","pic","drag","tf","match","build","pic","tf"]};
+function makeQuestions(skill,n,hard){const out=[],seen=new Set();let guard=0;
+ while(out.length<n&&guard++<3000){const i=out.length;
+  const tier=hard?(i<2?1:2):(i<2?0:i<5?1:2);
+  const method=METHODS[skill][i%METHODS[skill].length];
+  const q=GEN[skill](tier,method);
+  const k=q.kind+"|"+q.prompt+"|"+q.answer+"|"+(q.pairs?q.pairs.flat().join():q.visual||"");
   if(seen.has(k))continue;seen.add(k);out.push(q)}return out}
-function makeExam(){const all=[];for(const s of["pronouns","tobe","havehas","builder"])all.push(...makeQuestions(s,5,true));
+function makeChallenge(){const all=[];
+ for(const s of["pronouns","tobe","havehas","builder"])all.push(...makeQuestions(s,5,true));
  return shuffle(all)}
 //GEN-END
 let round=null,timerInt=null,audioCtx=null;
@@ -209,34 +279,71 @@ function startStage(i){const s=STAGES[i];
  round={mode:"stage",stage:i,queue:makeQuestions(s.id,8),total:8,index:0,correct:0,firstCorrect:0,
   lives:3,streak:0,bestStreak:0,points:0,history:{},started:new Date(),built:[]};
  beginPlay(s.name+" · "+s.sub)}
-function startExam(){round={mode:"exam",stage:-1,queue:makeExam(),total:20,index:0,correct:0,firstCorrect:0,
- lives:99,streak:0,bestStreak:0,points:0,history:{},started:new Date(),built:[]};
- beginPlay("מבחן לדוגמה 📜")}
+function startChallenge(){round={mode:"challenge",stage:-1,queue:makeChallenge(),total:20,index:0,correct:0,firstCorrect:0,
+ lives:5,streak:0,bestStreak:0,points:0,history:{},started:new Date(),built:[]};
+ beginPlay("🏰 אתגר הקוסם הגדול")}
 function beginPlay(title){document.body.classList.add("warm");
  $("home").classList.add("hidden");$("summary").classList.add("hidden");$("play").classList.remove("hidden");
  $("stageName").textContent=title;clearInterval(timerInt);
  timerInt=setInterval(()=>{const s=Math.floor((Date.now()-round.started)/1000);
   $("timer").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},500);
  show()}
-function hud(){$("lives").textContent=round.mode==="exam"?"":"❤️".repeat(Math.max(0,round.lives));
+function hud(){$("lives").textContent=round.mode==="challenge"?"":"❤️".repeat(Math.max(0,round.lives));
  $("points").textContent="⭐ "+round.points;
  $("streak").textContent=round.streak>1?"🔥 רצף "+round.streak:"";
  $("progBar").style.width=(round.index/round.total*100)+"%"}
 function show(){if(round.index>=round.queue.length)return finish(false);
- const q=round.queue[round.index];round.built=[];hud();
+ const q=round.queue[round.index];round.built=[];round.matchSel=null;round.matchDone=0;round.matchErr=0;hud();
  $("instruction").textContent=q.instruction+"  ("+(Math.min(round.index+1,round.total))+" / "+round.total+")";
  $("feedback").innerHTML="";$("nextBtn").classList.add("hidden");
  $("visual").classList.toggle("hidden",!q.visual);$("visual").textContent=q.visual||"";
- $("prompt").classList.toggle("hidden",q.kind==="build");$("prompt").textContent=q.prompt;
- $("choiceArea").classList.toggle("hidden",q.kind!=="choice");
+ $("prompt").classList.toggle("hidden",!q.prompt);
+ $("prompt").innerHTML=q.prompt?q.prompt.replace("___",'<span class="slot" id="slot">___</span>'):"";
+ $("choiceArea").classList.toggle("hidden",!(q.kind==="choice"||q.kind==="tf"));
  $("buildArea").classList.toggle("hidden",q.kind!=="build");
+ $("extraArea").innerHTML="";
  if(q.kind==="choice"){$("choiceArea").innerHTML=q.options.map(o=>
-   '<button class="opt">'+o+"</button>").join("");
+   '<button class="opt'+(q.picOpts?" picOpt":"")+'">'+o+"</button>").join("");
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.textContent,b))}
+ else if(q.kind==="tf"){$("choiceArea").innerHTML=
+   '<button class="opt" style="direction:rtl">נכון ✅</button><button class="opt" style="direction:rtl">לא נכון ❌</button>';
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.textContent.startsWith("נכון")?"נכון":"לא נכון",b))}
+ else if(q.kind==="drag"){$("extraArea").innerHTML='<p class="dragHint">👆 גרור או הקש</p><div class="chips">'+
+   q.options.map(o=>'<button class="chip" draggable="true">'+o+"</button>").join("")+"</div>";
+  document.querySelectorAll("#extraArea .chip").forEach(c=>{
+   c.onclick=()=>answer(c.textContent,c);
+   c.ondragstart=e=>e.dataTransfer.setData("text/plain",c.textContent)});
+  const slot=$("slot");if(slot){slot.ondragover=e=>e.preventDefault();
+   slot.ondrop=e=>{e.preventDefault();answer(e.dataTransfer.getData("text/plain"),null)}}}
+ else if(q.kind==="match"){const left=q.pairs.map((pr,i)=>({t:pr[0],i}));
+  const right=shuffle(q.pairs.map((pr,i)=>({t:pr[1],i})));
+  $("extraArea").innerHTML='<div class="matchGrid"><div>'+
+   left.map(x=>'<button class="matchBtn" data-side="L" data-i="'+x.i+'" style="display:block;width:100%;margin-bottom:10px">'+x.t+"</button>").join("")+
+   "</div><div>"+
+   right.map(x=>'<button class="matchBtn" data-side="R" data-i="'+x.i+'" style="display:block;width:100%;margin-bottom:10px">'+x.t+"</button>").join("")+
+   "</div></div>";
+  document.querySelectorAll(".matchBtn").forEach(b=>b.onclick=()=>{
+   if(b.classList.contains("done"))return;
+   if(!round.matchSel){round.matchSel=b;b.classList.add("sel");return}
+   const a=round.matchSel;round.matchSel=null;a.classList.remove("sel");
+   if(a===b)return;
+   if(a.dataset.side===b.dataset.side){round.matchSel=b;b.classList.add("sel");return}
+   if(a.dataset.i===b.dataset.i){a.classList.add("done");b.classList.add("done");
+    a.disabled=b.disabled=true;round.matchDone++;beep(880,.25,"sine",0);
+    if(round.matchDone>=q.pairs.length)answer(round.matchErr===0?"match":"__wrong__",null)}
+   else{round.matchErr++;sndWrong();
+    a.classList.add("err");b.classList.add("err");
+    setTimeout(()=>{a.classList.remove("err");b.classList.remove("err")},600)}})}
  else{$("built").textContent="";$("chips").innerHTML=q.options.map((w,i)=>
-   '<button class="chip" data-i="'+i+'">'+w+"</button>").join("");
-  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.disabled=true;
-   round.built.push(c.textContent);$("built").textContent=round.built.join(" ")})}}
+   '<button class="chip" data-i="'+i+'" draggable="true">'+w+"</button>").join("");
+  const addChip=c=>{if(c.disabled)return;c.disabled=true;
+   round.built.push(c.textContent);$("built").textContent=round.built.join(" ")};
+  document.querySelectorAll(".chip").forEach(c=>{c.onclick=()=>addChip(c);
+   c.ondragstart=e=>e.dataTransfer.setData("text/plain",c.dataset.i)});
+  const built=$("built");built.ondragover=e=>e.preventDefault();
+  built.ondrop=e=>{e.preventDefault();
+   const c=document.querySelector('.chip[data-i="'+e.dataTransfer.getData("text/plain")+'"]');
+   if(c)addChip(c)}}}
 $("clearBuild").onclick=()=>show();
 $("checkBuild").onclick=()=>answer(round.built.join(" "),null);
 function sparks(){for(let i=0;i<10;i++){const s=document.createElement("span");s.className="spark";
@@ -247,7 +354,7 @@ function answer(given,btn){const q=round.queue[round.index];const correct=given=
  const h=round.history[key]||{item:q.skill,attempts:0,misses:0,first_correct:null};
  h.attempts++;if(h.first_correct===null)h.first_correct=correct;
  if(!correct)h.misses++;round.history[key]=h;
- document.querySelectorAll(".opt,.chip").forEach(b=>b.disabled=true);
+ document.querySelectorAll(".opt,.chip,.matchBtn").forEach(b=>b.disabled=true);
  if(correct){round.correct++;if(h.attempts===1)round.firstCorrect++;
   round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak);
   round.points+=10*Math.min(round.streak,5);sndRight();sparks();
@@ -256,12 +363,12 @@ function answer(given,btn){const q=round.queue[round.index];const correct=given=
   $("feedback").innerHTML='<span class="good">נכון! ⭐</span><br>'+q.exp}
  else{round.streak=0;sndWrong();if(btn)btn.classList.add("wrong");
   $("card").classList.add("shake");setTimeout(()=>$("card").classList.remove("shake"),450);
-  if(round.mode==="stage")round.lives--;
+  round.lives--;
   if(h.attempts===1)round.queue.splice(Math.min(round.queue.length,round.index+3),0,q);
   $("feedback").innerHTML='<span class="bad">לא בדיוק.</span><br>'+q.exp}
  hud();
- const dead=round.mode==="stage"&&round.lives<=0;
- $("nextBtn").textContent=dead?"הלבבות נגמרו — נסה את השלב שוב":"המשך ←";
+ const dead=round.lives<=0;
+ $("nextBtn").textContent=dead?"הלבבות נגמרו — נסה שוב":"המשך ←";
  $("nextBtn").classList.remove("hidden");
  $("nextBtn").onclick=()=>{if(dead)return finish(true);round.index++;show()}}
 function finish(failed){clearInterval(timerInt);const ended=new Date();
@@ -270,7 +377,7 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
   s.attempts+=h.attempts;s.misses+=h.misses;s.first_correct=s.first_correct&&h.first_correct;
   itemsMap[h.item]=s}
  const items=Object.values(itemsMap);const sc=round.firstCorrect;
- const passed=!failed&&(round.mode==="exam"||sc>=6);
+ const passed=!failed&&(round.mode==="challenge"?sc>=14:sc>=6);
  const expert=passed&&sc/round.total>=0.9;const oldRank=rankName(progress.experts);
  progress.points+=round.points;progress.streak=Math.max(progress.streak,round.bestStreak);
  if(passed){progress.completed++;if(expert)progress.experts++;
@@ -282,7 +389,7 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
   p.attempts+=it.attempts;p.misses+=it.misses;progress.history[it.item]=p}
  save();
  const payload={game_id:"english-grammar-jan",
-  game_title:"היכל הדקדוק — בוחן אנגלית 11/1/2027",
+  game_title:"היכל הדקדוק — משחק קסמים באנגלית",
   started_at:round.started.toISOString(),ended_at:ended.toISOString(),
   duration_sec:Math.max(0,Math.round((ended-round.started)/1000)),rounds:1,
   score:sc,max_score:round.total,items,
@@ -307,9 +414,9 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
  if(passed&&mode==="stage"){ww.textContent=STAGES[stage].wandIcon+" זכית ב"+STAGES[stage].wand+"! 🎉";ww.classList.remove("hidden");sparks()}
  else ww.classList.add("hidden");
  round=null;
- $("againBtn").onclick=()=>mode==="exam"?startExam():startStage(stage);
+ $("againBtn").onclick=()=>mode==="challenge"?startChallenge():startStage(stage);
  $("homeBtn").onclick=renderHome}
-$("examBtn").onclick=startExam;
+$("challengeBtn").onclick=startChallenge;
 $("muteBtn").onclick=()=>{progress.muted=!progress.muted;save();
  $("muteBtn").textContent=progress.muted?"🔇":"🔊"};
 renderHome();
