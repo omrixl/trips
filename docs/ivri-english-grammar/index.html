@@ -4,50 +4,55 @@
 <title>היכל הדקדוק — בוחן אנגלית 11/1/2027</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#f3e9d2;
-background:radial-gradient(900px 500px at 50% -10%,#3d4a63 0,#232c3d 45%,#14101d 100%);min-height:100vh}
-body.warm{background:radial-gradient(800px 480px at 50% 0,#5a2e22 0,#33182b 48%,#17101c 100%)}
+background:radial-gradient(700px 420px at 15% 0,#4361ee88,transparent 70%),radial-gradient(700px 420px at 85% 10%,#ff5d8f66,transparent 70%),radial-gradient(900px 500px at 50% -10%,#3d4a63 0,#232c3d 45%,#14101d 100%);min-height:100vh}
+body.warm{background:radial-gradient(650px 400px at 10% 0,#ffb70355,transparent 70%),radial-gradient(650px 400px at 90% 5%,#06d6a044,transparent 70%),radial-gradient(800px 480px at 50% 0,#5a2e22 0,#33182b 48%,#17101c 100%)}
 .wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
-.card{background:linear-gradient(160deg,#2e1a33,#1d1424 70%);border:1px solid #8a6d3b;border-radius:18px;
+.card{background:linear-gradient(160deg,#3a1c4d,#241631 55%,#173527 130%);border:3px solid #ffb703;border-radius:18px;
 padding:22px;box-shadow:0 18px 50px #000a,inset 0 0 60px #0006;position:relative;overflow:hidden}
 .card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
 background:radial-gradient(300px 160px at 15% 0,#ffb34733,transparent 70%),radial-gradient(300px 160px at 85% 0,#ffb34726,transparent 70%);
 animation:flicker 3.2s ease-in-out infinite alternate}
 @keyframes flicker{from{opacity:.35}to{opacity:.65}}
-h1{margin:.1em 0;font-size:2rem;color:#e8cf9a;text-align:center}
-.sub{text-align:center;color:#cbbfa5;margin:4px 0 14px}
+h1{margin:.1em 0;font-size:2.7rem;color:#ffd166;text-align:center}
+.sub{text-align:center;color:#ffe8c2;margin:6px 0 16px;font-size:1.3rem;line-height:1.5}
 .hidden{display:none!important}
 .map{display:flex;justify-content:space-between;align-items:flex-start;margin:26px 4px 8px;position:relative}
 .map:before{content:"";position:absolute;top:34px;right:8%;left:8%;border-top:3px dashed #8a6d3b88}
 .stage{text-align:center;width:24%;position:relative;z-index:1}
-.medallion{width:68px;height:68px;border-radius:50%;margin:0 auto;border:3px solid #b08d4f;cursor:pointer;
-background:radial-gradient(circle at 35% 30%,#6b2440,#38162c 70%);color:#f3e9d2;font-size:1.7rem;
+.stageBtn{width:84px;height:84px;border-radius:50%;margin:0 auto;border:3px solid #b08d4f;cursor:pointer;
+background:radial-gradient(circle at 35% 30%,#6b2440,#38162c 70%);color:#f3e9d2;font-size:2.2rem;
 display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0009;transition:transform .2s}
-.medallion:hover{transform:translateY(-3px)}
-.stage.locked .medallion{filter:grayscale(.9) brightness(.55);cursor:not-allowed}
-.stage.done .medallion{background:radial-gradient(circle at 35% 30%,#2e5d43,#173527 70%)}
-.stage b{display:block;margin-top:8px;font-size:.92rem;color:#e8cf9a}
-.stage span{font-size:.78rem;color:#cbbfa5}
-button.big{display:block;width:100%;padding:15px;margin:12px 0;border-radius:14px;border:1px solid #b08d4f;cursor:pointer;
-background:linear-gradient(180deg,#7a2e3f,#54202f);color:#f7ecd2;font-size:1.15rem;font-family:inherit;position:relative;z-index:1}
+.stageBtn:hover{transform:translateY(-3px)}
+.stage.locked .stageBtn{filter:grayscale(.9) brightness(.55);cursor:not-allowed}
+.stage.done .stageBtn{background:radial-gradient(circle at 35% 30%,#2e5d43,#173527 70%)}
+.stage b{display:block;margin-top:10px;font-size:1.25rem;color:#fff}
+.stage span{font-size:1.08rem;color:#ffe8c2;font-weight:bold}
+button.big{display:block;width:100%;padding:19px;margin:14px 0;border-radius:14px;border:1px solid #b08d4f;cursor:pointer;
+background:linear-gradient(90deg,#ff5d8f,#fb8500);color:#f7ecd2;font-size:1.45rem;font-weight:bold;font-family:inherit;position:relative;z-index:1}
 button.big:hover{filter:brightness(1.15)}
-.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#e8cf9a;margin-bottom:10px}
+.hud{font-size:1.25rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#e8cf9a;margin-bottom:10px}
 .lives{letter-spacing:3px}
-.prompt{direction:ltr;text-align:center;font-size:1.55rem;background:#f3e6c8;color:#2b1c2e;border-radius:12px;
-padding:20px 14px;margin:12px 0;box-shadow:inset 0 0 30px #d9c08a66;position:relative;z-index:1}
-.visual{text-align:center;font-size:3rem;margin:6px 0}
+.prompt{direction:ltr;text-align:center;font-size:2.15rem;font-weight:bold;background:linear-gradient(135deg,#fff3d6,#ffe0ec);color:#2b1c2e;border-radius:12px;
+padding:26px 16px;margin:12px 0;box-shadow:inset 0 0 30px #d9c08a66;position:relative;z-index:1}
+.visual{text-align:center;font-size:4.2rem;margin:6px 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
-.opt{direction:ltr;padding:15px;border-radius:12px;border:1px solid #8a6d3b;background:#241631;color:#f3e9d2;
-font-size:1.2rem;cursor:pointer;font-family:inherit}
-.opt:hover{background:#35204a}.opt.right{background:#2e5d43}.opt.wrong{background:#7a2436}
-.built{direction:ltr;min-height:56px;border:2px dashed #8a6d3b;border-radius:12px;padding:12px;text-align:center;font-size:1.3rem;margin:10px 0}
+.opt{direction:ltr;padding:20px 14px;border-radius:12px;border:1px solid #8a6d3b;background:#241631;color:#f3e9d2;
+font-size:1.6rem;font-weight:bold;cursor:pointer;font-family:inherit}
+.opt:nth-child(1){border-color:#ff5d8f}.opt:nth-child(2){border-color:#ffb703}.opt:nth-child(3){border-color:#06d6a0}.opt:nth-child(4){border-color:#4cc9f0}.opt:hover{background:#45246b;transform:translateY(-2px)}.opt.right{background:#2e5d43}.opt.wrong{background:#7a2436}
+.built{direction:ltr;min-height:72px;border:2px dashed #8a6d3b;border-radius:12px;padding:12px;text-align:center;font-size:1.65rem;font-weight:bold;margin:10px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr;position:relative;z-index:1}
-.chip{padding:11px 16px;border-radius:999px;border:1px solid #b08d4f;background:#f3e6c8;color:#2b1c2e;font-size:1.1rem;cursor:pointer;font-family:inherit}
+.chip{padding:14px 20px;border-radius:999px;border:1px solid #b08d4f;background:#f3e6c8;color:#2b1c2e;font-size:1.45rem;font-weight:bold;cursor:pointer;font-family:inherit}
 .chip:disabled{opacity:.3}
-.feedback{min-height:64px;text-align:center;font-size:1.08rem;margin:14px 0;line-height:1.5}
+.feedback{min-height:80px;text-align:center;font-size:1.35rem;margin:14px 0;line-height:1.5}
 .good{color:#9fe0b0;font-weight:bold}.bad{color:#ff9db0;font-weight:bold}
 .bar{height:12px;background:#17101c;border:1px solid #8a6d3b;border-radius:99px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#b08d4f,#e8cf9a);transition:width .4s}
-.rank{text-align:center;color:#e8cf9a;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d8f,#ffb703,#06d6a0,#4cc9f0);transition:width .4s}
+.wands{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0;position:relative;z-index:1}
+.wand{border:2px solid #8a6d3b;border-radius:14px;padding:10px 14px;font-size:1.15rem;font-weight:bold;background:#17101ccc;color:#9b8fa8}
+.wand.got{color:#fff;box-shadow:0 0 18px #ffd16688}
+.wandWin{font-size:2rem;text-align:center;color:#ffd166;font-weight:bold;margin:14px 0;animation:wandpop .7s ease}
+@keyframes wandpop{0%{transform:scale(.5) rotate(-8deg);opacity:0}60%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1)}}
+.rank{text-align:center;color:#ffd166;margin:12px 0;font-size:1.3rem;font-weight:bold}
 .badgeToast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#38162c;border:2px solid #b08d4f;
 color:#f3e9d2;padding:14px 22px;border-radius:999px;font-size:1.1rem;z-index:9;box-shadow:0 10px 30px #000a}
 .spark{position:absolute;color:#ffd97a;animation:spark 1s ease-out forwards;pointer-events:none;font-size:1.3rem;z-index:2}
@@ -55,20 +60,21 @@ color:#f3e9d2;padding:14px 22px;border-radius:999px;font-size:1.1rem;z-index:9;b
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
 .toprow{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .iconbtn{background:none;border:1px solid #8a6d3b;color:#e8cf9a;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
-.score{font-size:2.4rem;text-align:center;color:#e8cf9a;direction:ltr}
-.note{text-align:center;color:#cbbfa5}
-ul{text-align:right;line-height:1.8}
-@media(max-width:520px){.opts{grid-template-columns:1fr}.medallion{width:56px;height:56px;font-size:1.35rem}h1{font-size:1.55rem}.prompt{font-size:1.3rem}}
+.score{font-size:3.2rem;font-weight:bold;text-align:center;color:#e8cf9a;direction:ltr}
+.note{text-align:center;color:#ffe8c2;font-size:1.15rem;line-height:1.6}
+ul{text-align:right;line-height:1.9;font-size:1.3rem}
+@media(max-width:520px){.stageBtn{width:66px;height:66px;font-size:1.8rem}h1{font-size:2.1rem}.prompt{font-size:1.75rem}.opt{font-size:1.4rem;padding:17px 10px}.stage b{font-size:1.05rem}.stage span{font-size:.95rem}}.stageBtn{width:56px;height:56px;font-size:1.35rem}h1{font-size:1.55rem}.prompt{font-size:1.3rem}}
 </style></head><body><div class="wrap"><div class="card" id="card">
 <div class="toprow"><button class="iconbtn" id="muteBtn" aria-label="סאונד">🔊</button>
 <span class="note">בוחן דקדוק · 11/1/2027</span></div>
 <section id="home">
 <h1>🕯️ היכל הדקדוק</h1>
-<p class="sub">ארבעה מדליונים מחכים לך, עברי. השלם שלב כדי לפתוח את הבא.</p>
+<p class="sub">אסוף את ארבעת השרביטים, עברי! סיים שלב כדי לזכות בשרביט שלו ולפתוח את הבא. 🪄</p>
 <div class="rank" id="rankLine"></div><div class="bar"><i id="rankBar"></i></div>
+<div class="wands" id="wandShelf"></div>
 <div class="map" id="map"></div>
 <button class="big" id="examBtn">📜 מבחן לדוגמה — 20 שאלות כמו בבוחן</button>
-<p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לעבור.<br>
+<p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לזכות בשרביט ולעבור.<br>
 ההתקדמות נשמרת על המכשיר הזה. סיכום נשלח לאבא אוטומטית.</p>
 </section>
 <section id="play" class="hidden">
@@ -88,9 +94,9 @@ ul{text-align:right;line-height:1.8}
 </section>
 <section id="summary" class="hidden">
 <h1 id="sumTitle">סיכום</h1><div class="score" id="scoreLine"></div>
-<div class="rank" id="sumRank"></div><div id="review"></div>
+<div class="wandWin hidden" id="wandWin"></div><div class="rank" id="sumRank"></div><div id="review"></div>
 <button class="big" id="againBtn">שחק שוב</button>
-<button class="big" id="homeBtn" style="background:#241631">חזרה למפת השלבים</button>
+<button class="big" id="homeBtn" style="background:#241631">חזרה למפת השרביטים</button>
 <p class="note">סיכום נשלח לאבא אוטומטית.</p>
 </section>
 </div></div>
@@ -98,10 +104,10 @@ ul{text-align:right;line-height:1.8}
 const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report",REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
 const KEY="english-grammar-library-progress-v1";
 const NAMES={pronouns:"כינויי גוף",tobe:"am / is / are",havehas:"have / has",builder:"בניית משפטים"};
-const STAGES=[{id:"pronouns",icon:"🏛️",name:"מדליון היסודות",sub:"Pronouns"},
-{id:"tobe",icon:"🗝️",name:"מדליון הלשון",sub:"To Be"},
-{id:"havehas",icon:"🧰",name:"מדליון הרכוש",sub:"Have / Has"},
-{id:"builder",icon:"📚",name:"היכל הספרייה",sub:"Sentence Builder"}];
+const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גוף",color:"#ff5d8f",wand:"שרביט הוורד",wandIcon:"🪄"},
+{id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are",color:"#ffb703",wand:"שרביט השמש",wandIcon:"🪄"},
+{id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has",color:"#06d6a0",wand:"שרביט היער",wandIcon:"🪄"},
+{id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים",color:"#4cc9f0",wand:"שרביט הספרייה",wandIcon:"🪄"}];
 let progress={points:0,experts:0,completed:0,streak:0,history:{},unlocked:1,done:{},badges:{},muted:false};
 try{Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
@@ -190,10 +196,12 @@ function renderHome(){document.body.classList.remove("warm");
  $("rankLine").textContent="המעמד שלך: "+rankName(progress.experts)+" · סיבובי מומחה: "+progress.experts+
   (next?" · עוד "+(next-progress.experts)+" למעמד הבא":"");
  $("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
+ $("wandShelf").innerHTML=STAGES.map(s=>{const got=progress.done[s.id];
+  return'<div class="wand'+(got?" got":"")+'" style="'+(got?"border-color:"+s.color+";background:"+s.color+"33":"")+'">'+(got?"🪄 ":"🔒 ")+s.wand+"</div>"}).join("");
  $("map").innerHTML=STAGES.map((s,i)=>{const locked=i+1>progress.unlocked,done=progress.done[s.id];
   return'<div class="stage '+(locked?"locked":"")+(done?" done":"")+'">'+
-  '<button class="medallion" data-stage="'+i+'" '+(locked?"disabled":"")+'>'+(locked?"🔒":done?"✓":s.icon)+'</button>'+
-  "<b>"+s.name+"</b><span>"+s.sub+"</span></div>"}).join("");
+  '<button class="stageBtn" style="background:radial-gradient(circle at 35% 30%,"+s.color+",#38162c 78%);border-color:"+s.color+"" data-stage="'+i+'" '+(locked?"disabled":"")+'>'+(locked?"🔒":done?"✓":s.icon)+'</button>'+
+  "<b>"+s.name+"</b><span>"+s.sub+"</span><span style=\"display:block;color:"+s.color+"\">"+(done?"🪄 זכית ב"+s.wand:"🪄 "+s.wand)+"</span></div>"}).join("");
  document.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
  $("muteBtn").textContent=progress.muted?"🔇":"🔊"}
 function startStage(i){const s=STAGES[i];
@@ -293,7 +301,11 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
  $("review").innerHTML=(failed?'<p class="note">לא נורא — ההתקדמות מהשלבים הקודמים נשמרה. נסה שוב!</p>':"")+
   (weak.length?"<ul>"+weak.map(i=>"<li>לחזור על: "+NAMES[i.item]+"</li>").join("")+"</ul>"
    :'<p class="note">הכול נכון בניסיון ראשון! 🏆</p>');
- const mode=round.mode,stage=round.stage;round=null;
+ const mode=round.mode,stage=round.stage;
+ const ww=$("wandWin");
+ if(passed&&mode==="stage"){ww.textContent="🪄 זכית ב"+STAGES[stage].wand+"! 🎉";ww.classList.remove("hidden");sparks()}
+ else ww.classList.add("hidden");
+ round=null;
  $("againBtn").onclick=()=>mode==="exam"?startExam():startStage(stage);
  $("homeBtn").onclick=renderHome}
 $("examBtn").onclick=startExam;
