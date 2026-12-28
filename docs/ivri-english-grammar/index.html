@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>היכל הדקדוק — משחק קסמים באנגלית</title>
+<title>המסע של עברי — משחק קסמים באנגלית</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#f3e9d2;
 background:radial-gradient(700px 420px at 15% 0,#4361ee88,transparent 70%),radial-gradient(700px 420px at 85% 10%,#ff5d8f66,transparent 70%),radial-gradient(900px 500px at 50% -10%,#3d4a63 0,#232c3d 45%,#14101d 100%);min-height:100vh}
@@ -66,16 +66,16 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 @media(max-width:520px){.stageBtn{width:66px;height:66px;font-size:1.8rem}h1{font-size:2.1rem}.prompt{font-size:1.75rem}.opt{font-size:1.4rem;padding:17px 10px}.stage b{font-size:1.05rem}.stage span{font-size:.95rem}}.stageBtn{width:56px;height:56px;font-size:1.35rem}h1{font-size:1.55rem}.prompt{font-size:1.3rem}}
 </style></head><body><div class="wrap"><div class="card" id="card">
 <div class="toprow"><button class="iconbtn" id="muteBtn" aria-label="סאונד">🔊</button>
-<span class="note">✨ משחק קסמים באנגלית ✨</span></div>
+<span class="note">✨ המסע הקסום של עברי ✨</span></div>
 <section id="home">
-<h1>🕯️ היכל הדקדוק</h1>
-<p class="sub">אסוף את ארבעת הפרסים הקסומים, עברי! סיים שלב כדי לזכות בפרס שלו ולפתוח את הבא. ✨</p>
+<h1>🕯️ שלום, עברי!</h1>
+<p class="sub">זה המסע שלך, עברי! אסוף את ארבעת הפרסים הקסומים. סיים שלב כדי לזכות בפרס שלו ולפתוח את הבא. ✨</p><p class="note" id="journeyLine"></p>
 <div class="rank" id="rankLine"></div><div class="bar"><i id="rankBar"></i></div>
 <div class="wands" id="wandShelf"></div>
 <div class="map" id="map"></div>
-<button class="big" id="challengeBtn">🏰 אתגר הקוסם הגדול — 20 אתגרים מעורבים וקשים</button>
+<button class="big" id="challengeBtn">🏰 אתגר הקוסם הגדול של עברי — 20 אתגרים מעורבים וקשים</button>
 <p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לזכות בפרס ולעבור.<br>
-ההתקדמות נשמרת על המכשיר הזה. סיכום נשלח לאבא אוטומטית.</p>
+ההתקדמות במסע שלך נשמרת על המכשיר הזה, עברי. סיכום נשלח לאבא אוטומטית.</p>
 </section>
 <section id="play" class="hidden">
 <div class="hud"><span id="stageName"></span><span class="lives" id="lives"></span>
@@ -95,8 +95,8 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 <section id="summary" class="hidden">
 <h1 id="sumTitle">סיכום</h1><div class="score" id="scoreLine"></div>
 <div class="wandWin hidden" id="wandWin"></div><div class="rank" id="sumRank"></div><div id="review"></div>
-<button class="big" id="againBtn">שחק שוב</button>
-<button class="big" id="homeBtn" style="background:#241631">חזרה למפת הפרסים</button>
+<button class="big" id="againBtn">שחק שוב, עברי</button>
+<button class="big" id="homeBtn" style="background:#241631">חזרה למסע של עברי</button>
 <p class="note">סיכום נשלח לאבא אוטומטית.</p>
 </section>
 </div></div>
@@ -108,6 +108,7 @@ const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גו�
 {id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are · בינוני",color:"#ffb703",wand:"שרביט מנוצת עוף החול",wandIcon:"🪄"},
 {id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has · מאתגר",color:"#06d6a0",wand:"גלימת ההיעלמות",wandIcon:"🧥"},
 {id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים · קשה",color:"#4cc9f0",wand:"קרפדת שוקולד",wandIcon:"🐸"}];
+const PRIZE_BLESSING={pronouns:"עברי, מפת הקונדסאים שלך! עכשיו אתה רואה כל פינה בהיכל.",tobe:"עברי, שרביט מנוצת עוף החול בידיים שלך! הקסם שלך מתחזק.",havehas:"עברי, גלימת ההיעלמות שלך! אתה כמעט בלתי נראה מרוב כישרון.",builder:"עברי, קרפדת השוקולד שלך! השלמת את המסע כמו קוסם אמיתי."};
 let progress={points:0,experts:0,completed:0,streak:0,history:{},unlocked:1,done:{},badges:{},muted:false};
 try{Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
@@ -115,11 +116,11 @@ function rankName(n){return n>=10?"פרופסור 🎓":n>=5?"אלוף 🏆":n>=
 //GEN-START
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const PRONOUN_GROUPS={You:["Ben and you","Roni, Lior and you","The teacher and you","Tomer and you","Mickey Mouse and you"],
-We:["Roni and I","Voldemort and I","Dvir, Amit and I","SpongeBob and I","Shir and I"],
-They:["Static and Benel","Rick and Morty","Anna and Elza","the dogs"],
-He:["Percy Jackson","Harry Styles","Assi Azar","Harry Potter","Drake","Dvir"],
-She:["the English teacher","Noa Kirel","Dana","Cinderella","Linoy Ashram","Shir"],
+const PRONOUN_GROUPS={You:["Bari and you","Ben and you","Roni, Lior and you","The teacher and you","Tomer and you","Mickey Mouse and you"],
+We:["Bari and I","Roni and I","Voldemort and I","Dvir, Amit and I","SpongeBob and I","Shir and I"],
+They:["Ivri and Bari","Static and Benel","Rick and Morty","Anna and Elza","the dogs"],
+He:["Ivri","Percy Jackson","Harry Styles","Assi Azar","Harry Potter","Drake","Dvir"],
+She:["Bari","the English teacher","Noa Kirel","Dana","Cinderella","Linoy Ashram","Shir"],
 It:["the jellyfish","the chair","the horse","the lamp","the ticket"]};
 const PRON_HE={I:"אני",You:"אתה / אתם",We:"אנחנו",They:"הם",He:"הוא",She:"היא",It:"זה (חפץ או חיה)"};
 const PRON_PIC={He:"👦",She:"👧",It:"🐶",They:"👦👧",We:"🧑‍🤝‍🧑",You:"🫵"};
@@ -144,7 +145,7 @@ function qPronoun(tier,method){const{ans,who}=pronPick(tier);
  return{skill:"pronouns",kind:"choice",instruction:"איזה כינוי גוף מחליף את השמות?",
   prompt:who+"  →  ___",options:opts,answer:ans,exp}}
 const TOBE_SUBJ=[["I","am"],["You","are"],["We","are"],["They","are"],["He","is"],["She","is"],["It","is"],
-["Dana","is"],["Tom and Ben","are"],["My dog","is"],["The students","are"],["My sister","is"]];
+["Ivri","is"],["Bari","is"],["Omri and Maya","are"],["Ivri and Bari","are"],["Dana","is"],["Tom and Ben","are"],["My dog","is"],["The students","are"],["My sister","is"]];
 const TOBE_COMP=["happy","at school","my friend","in the garden","very tall","hungry","ready","at home","a good student","funny"];
 const TOBE_PIC=[["😊","She is happy"],["🏫","We are at school"],["🌳","They are in the garden"],["🏠","I am at home"],["🐶","It is a dog"],["👧","She is my friend"]];
 function qToBe(tier,method){
@@ -174,7 +175,7 @@ function qToBe(tier,method){
    prompt:prompt.replace("___",shown),answer:truth?"נכון":"לא נכון",exp}}
  return{skill:"tobe",kind:"choice",instruction:"בחר את המילה הנכונה",prompt,options:shuffle(options),answer,exp}}
 const HAVE_SUBJ=[["I","have"],["You","have"],["We","have"],["They","have"],["He","has"],["She","has"],
-["Dana","has"],["Tom and Ben","have"],["My sister","has"],["The students","have"]];
+["Ivri","has"],["Bari","has"],["Omri and Maya","have"],["Ivri and Bari","have"],["Dana","has"],["Tom and Ben","have"],["My sister","has"],["The students","have"]];
 const HAVE_OBJ=["a red ball","a new bike","two pencils","a small dog","an English book","a blue hat","three apples","a big bag"];
 const HAVE_PIC=[["⚽","She has a red ball"],["🚲","He has a new bike"],["🐶","They have a small dog"],["🎩","She has a blue hat"],["🍎","We have three apples"],["📚","He has an English book"]];
 function qHave(tier,method){
@@ -203,7 +204,7 @@ function qHave(tier,method){
   return{skill:"havehas",kind:"tf",instruction:"המשפט נכון או לא נכון?",
    prompt:prompt.replace("___",shown),answer:truth?"נכון":"לא נכון",exp}}
  return{skill:"havehas",kind:"choice",instruction:"בחר את המילה הנכונה",prompt,options:shuffle(options),answer,exp}}
-const BUILD=[["🐶","She has a small dog"],["🐱","He has a black cat"],["📚","We have two English books"],
+const BUILD=[["🪄","Ivri has a magic wand"],["🗺️","Ivri and Bari have a map"],["🐸","Bari has a chocolate frog"],["🏠","Omri and Maya are at home"],["😊","Ivri is very happy"],["🐶","She has a small dog"],["🐱","He has a black cat"],["📚","We have two English books"],
 ["⚽","They have a red ball"],["🚲","I have a new bike"],["🍎","She has three apples"],
 ["✏️","He has a blue pencil"],["🎩","It is a funny hat"],["🏫","We are at school"],
 ["😊","She is very happy"],["🌳","They are in the garden"],["🐴","It is a tall horse"],
@@ -259,14 +260,16 @@ const sndRight=()=>{beep(880,.35,"sine",0);beep(1318,.4,"sine",.12)};
 const sndWrong=()=>beep(164,.4,"triangle",0);
 const sndWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.45,"sine",i*.16));
 function badge(id,text){if(progress.badges[id])return;progress.badges[id]=1;save();
- const t=document.createElement("div");t.className="badgeToast";t.textContent="🏅 תג חדש: "+text;
+ const t=document.createElement("div");t.className="badgeToast";t.textContent="🏅 עברי, תג חדש: "+text;
  document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 function renderHome(){document.body.classList.remove("warm");
  $("home").classList.remove("hidden");$("play").classList.add("hidden");$("summary").classList.add("hidden");
  const next=progress.experts>=10?null:progress.experts>=5?10:5;
- $("rankLine").textContent="המעמד שלך: "+rankName(progress.experts)+" · סיבובי מומחה: "+progress.experts+
+ $("rankLine").textContent="המעמד שלך, עברי: "+rankName(progress.experts)+" · סיבובי מומחה: "+progress.experts+
   (next?" · עוד "+(next-progress.experts)+" למעמד הבא":"");
  $("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
+ const gotCount=STAGES.filter(s=>progress.done[s.id]).length;
+ $("journeyLine").textContent="המסע של עברי: "+gotCount+" מתוך 4 פרסים קסומים כבר אצלך"+(gotCount===4?" — כל הכבוד, עברי! 🏆":". קדימה, עברי!");
  $("wandShelf").innerHTML=STAGES.map(s=>{const got=progress.done[s.id];
   return'<div class="wand'+(got?" got":"")+'" style="'+(got?"border-color:"+s.color+";background:"+s.color+"33":"")+'">'+(got?s.wandIcon+" ":"🔒 ")+s.wand+"</div>"}).join("");
  $("map").innerHTML=STAGES.map((s,i)=>{const locked=i+1>progress.unlocked,done=progress.done[s.id];
@@ -281,7 +284,7 @@ function startStage(i){const s=STAGES[i];
  beginPlay(s.name+" · "+s.sub)}
 function startChallenge(){round={mode:"challenge",stage:-1,queue:makeChallenge(),total:20,index:0,correct:0,firstCorrect:0,
  lives:5,streak:0,bestStreak:0,points:0,history:{},started:new Date(),built:[]};
- beginPlay("🏰 אתגר הקוסם הגדול")}
+ beginPlay("🏰 אתגר הקוסם הגדול של עברי")}
 function beginPlay(title){document.body.classList.add("warm");
  $("home").classList.add("hidden");$("summary").classList.add("hidden");$("play").classList.remove("hidden");
  $("stageName").textContent=title;clearInterval(timerInt);
@@ -294,7 +297,7 @@ function hud(){$("lives").textContent=round.mode==="challenge"?"":"❤️".repea
  $("progBar").style.width=(round.index/round.total*100)+"%"}
 function show(){if(round.index>=round.queue.length)return finish(false);
  const q=round.queue[round.index];round.built=[];round.matchSel=null;round.matchDone=0;round.matchErr=0;hud();
- $("instruction").textContent=q.instruction+"  ("+(Math.min(round.index+1,round.total))+" / "+round.total+")";
+  $("instruction").textContent="עברי, "+q.instruction+"  ("+(Math.min(round.index+1,round.total))+" / "+round.total+")";
  $("feedback").innerHTML="";$("nextBtn").classList.add("hidden");
  $("visual").classList.toggle("hidden",!q.visual);$("visual").textContent=q.visual||"";
  $("prompt").classList.toggle("hidden",!q.prompt);
@@ -360,12 +363,12 @@ function answer(given,btn){const q=round.queue[round.index];const correct=given=
   round.points+=10*Math.min(round.streak,5);sndRight();sparks();
   if(btn)btn.classList.add("right");
   if(round.streak===5)badge("flame5","רצף של 5 להבות! 🔥");
-  $("feedback").innerHTML='<span class="good">נכון! ⭐</span><br>'+q.exp}
+  $("feedback").innerHTML='<span class="good">'+rnd(["כל הכבוד, עברי! ⭐","בדיוק, עברי! ⭐","איזה קוסם אתה, עברי! ⭐","מעולה, עברי! ⭐"])+'</span><br>'+q.exp}
  else{round.streak=0;sndWrong();if(btn)btn.classList.add("wrong");
   $("card").classList.add("shake");setTimeout(()=>$("card").classList.remove("shake"),450);
   round.lives--;
   if(h.attempts===1)round.queue.splice(Math.min(round.queue.length,round.index+3),0,q);
-  $("feedback").innerHTML='<span class="bad">לא בדיוק.</span><br>'+q.exp}
+  $("feedback").innerHTML='<span class="bad">לא נורא, עברי. ככה לומדים קסמים.</span><br>'+q.exp}
  hud();
  const dead=round.lives<=0;
  $("nextBtn").textContent=dead?"הלבבות נגמרו — נסה שוב":"המשך ←";
@@ -400,18 +403,18 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
   body:JSON.stringify(payload),keepalive:true}).catch(()=>{})}catch(e){}
  if(passed)sndWin();
  $("play").classList.add("hidden");$("summary").classList.remove("hidden");
- $("sumTitle").textContent=failed?"הלבבות נגמרו 💔":passed?"כל הכבוד! 🏆":"סיכום הסיבוב";
+ $("sumTitle").textContent=failed?"לא נורא, עברי 💔":passed?"כל הכבוד, עברי! 🏆":"הסיכום שלך, עברי";
  $("scoreLine").textContent=sc+" / "+round.total;
  $("sumRank").textContent=(expert?"סיבוב מומחה! ":"")+"נקודות: "+round.points+
-  " · המעמד שלך: "+rankName(progress.experts)+
+   " · המעמד שלך, עברי: "+rankName(progress.experts)+
   (rankName(progress.experts)!==oldRank?" 🎉 עלית מעמד!":"");
  const weak=items.filter(i=>i.misses>0);
- $("review").innerHTML=(failed?'<p class="note">לא נורא — ההתקדמות מהשלבים הקודמים נשמרה. נסה שוב!</p>':"")+
+ $("review").innerHTML=(failed?'<p class="note">עברי, ההתקדמות במסע שלך נשמרה. נסה שוב, אתה יכול!</p>':"")+
   (weak.length?"<ul>"+weak.map(i=>"<li>לחזור על: "+NAMES[i.item]+"</li>").join("")+"</ul>"
-   :'<p class="note">הכול נכון בניסיון ראשון! 🏆</p>');
+   :'<p class="note">עברי, הכול נכון בניסיון ראשון! 🏆</p>');
  const mode=round.mode,stage=round.stage;
  const ww=$("wandWin");
- if(passed&&mode==="stage"){ww.textContent=STAGES[stage].wandIcon+" זכית ב"+STAGES[stage].wand+"! 🎉";ww.classList.remove("hidden");sparks()}
+ if(passed&&mode==="stage"){ww.textContent=STAGES[stage].wandIcon+" "+PRIZE_BLESSING[STAGES[stage].id]+" 🎉";ww.classList.remove("hidden");sparks()}
  else ww.classList.add("hidden");
  round=null;
  $("againBtn").onclick=()=>mode==="challenge"?startChallenge():startStage(stage);
