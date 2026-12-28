@@ -69,12 +69,12 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 <span class="note">בוחן דקדוק · 11/1/2027</span></div>
 <section id="home">
 <h1>🕯️ היכל הדקדוק</h1>
-<p class="sub">אסוף את ארבעת השרביטים, עברי! סיים שלב כדי לזכות בשרביט שלו ולפתוח את הבא. 🪄</p>
+<p class="sub">אסוף את ארבעת הפרסים הקסומים, עברי! סיים שלב כדי לזכות בפרס שלו ולפתוח את הבא. ✨</p>
 <div class="rank" id="rankLine"></div><div class="bar"><i id="rankBar"></i></div>
 <div class="wands" id="wandShelf"></div>
 <div class="map" id="map"></div>
 <button class="big" id="examBtn">📜 מבחן לדוגמה — 20 שאלות כמו בבוחן</button>
-<p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לזכות בשרביט ולעבור.<br>
+<p class="note">בכל שלב: 8 שאלות, 3 לבבות. צריך 6 תשובות נכונות כדי לזכות בפרס ולעבור.<br>
 ההתקדמות נשמרת על המכשיר הזה. סיכום נשלח לאבא אוטומטית.</p>
 </section>
 <section id="play" class="hidden">
@@ -96,7 +96,7 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 <h1 id="sumTitle">סיכום</h1><div class="score" id="scoreLine"></div>
 <div class="wandWin hidden" id="wandWin"></div><div class="rank" id="sumRank"></div><div id="review"></div>
 <button class="big" id="againBtn">שחק שוב</button>
-<button class="big" id="homeBtn" style="background:#241631">חזרה למפת השרביטים</button>
+<button class="big" id="homeBtn" style="background:#241631">חזרה למפת הפרסים</button>
 <p class="note">סיכום נשלח לאבא אוטומטית.</p>
 </section>
 </div></div>
@@ -104,10 +104,10 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report",REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
 const KEY="english-grammar-library-progress-v1";
 const NAMES={pronouns:"כינויי גוף",tobe:"am / is / are",havehas:"have / has",builder:"בניית משפטים"};
-const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גוף · קל",color:"#ff5d8f",wand:"שרביט הוורד",wandIcon:"🪄"},
-{id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are · בינוני",color:"#ffb703",wand:"שרביט השמש",wandIcon:"🪄"},
-{id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has · מאתגר",color:"#06d6a0",wand:"שרביט היער",wandIcon:"🪄"},
-{id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים · קשה",color:"#4cc9f0",wand:"שרביט הספרייה",wandIcon:"🪄"}];
+const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גוף · קל",color:"#ff5d8f",wand:"מפת הקונדסאים",wandIcon:"🗺️"},
+{id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are · בינוני",color:"#ffb703",wand:"שרביט מנוצת עוף החול",wandIcon:"🪄"},
+{id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has · מאתגר",color:"#06d6a0",wand:"גלימת ההיעלמות",wandIcon:"🧥"},
+{id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים · קשה",color:"#4cc9f0",wand:"קרפדת שוקולד",wandIcon:"🐸"}];
 let progress={points:0,experts:0,completed:0,streak:0,history:{},unlocked:1,done:{},badges:{},muted:false};
 try{Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
@@ -198,11 +198,11 @@ function renderHome(){document.body.classList.remove("warm");
   (next?" · עוד "+(next-progress.experts)+" למעמד הבא":"");
  $("rankBar").style.width=(next?Math.min(100,progress.experts/next*100):100)+"%";
  $("wandShelf").innerHTML=STAGES.map(s=>{const got=progress.done[s.id];
-  return'<div class="wand'+(got?" got":"")+'" style="'+(got?"border-color:"+s.color+";background:"+s.color+"33":"")+'">'+(got?"🪄 ":"🔒 ")+s.wand+"</div>"}).join("");
+  return'<div class="wand'+(got?" got":"")+'" style="'+(got?"border-color:"+s.color+";background:"+s.color+"33":"")+'">'+(got?s.wandIcon+" ":"🔒 ")+s.wand+"</div>"}).join("");
  $("map").innerHTML=STAGES.map((s,i)=>{const locked=i+1>progress.unlocked,done=progress.done[s.id];
   return'<div class="stage '+(locked?"locked":"")+(done?" done":"")+'">'+
   '<button class="stageBtn" style="background:radial-gradient(circle at 35% 30%,"+s.color+",#38162c 78%);border-color:"+s.color+"" data-stage="'+i+'" '+(locked?"disabled":"")+'>'+(locked?"🔒":done?"✓":s.icon)+'</button>'+
-  "<b>"+s.name+"</b><span>"+s.sub+"</span><span style=\"display:block;color:"+s.color+"\">"+(done?"🪄 זכית ב"+s.wand:"🪄 "+s.wand)+"</span></div>"}).join("");
+  "<b>"+s.name+"</b><span>"+s.sub+"</span><span style=\"display:block;color:"+s.color+"\">"+(done?s.wandIcon+" זכית ב"+s.wand:s.wandIcon+" "+s.wand)+"</span></div>"}).join("");
  document.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startStage(+b.dataset.stage));
  $("muteBtn").textContent=progress.muted?"🔇":"🔊"}
 function startStage(i){const s=STAGES[i];
@@ -304,7 +304,7 @@ function finish(failed){clearInterval(timerInt);const ended=new Date();
    :'<p class="note">הכול נכון בניסיון ראשון! 🏆</p>');
  const mode=round.mode,stage=round.stage;
  const ww=$("wandWin");
- if(passed&&mode==="stage"){ww.textContent="🪄 זכית ב"+STAGES[stage].wand+"! 🎉";ww.classList.remove("hidden");sparks()}
+ if(passed&&mode==="stage"){ww.textContent=STAGES[stage].wandIcon+" זכית ב"+STAGES[stage].wand+"! 🎉";ww.classList.remove("hidden");sparks()}
  else ww.classList.add("hidden");
  round=null;
  $("againBtn").onclick=()=>mode==="exam"?startExam():startStage(stage);
