@@ -104,10 +104,10 @@ ul{text-align:right;line-height:1.9;font-size:1.3rem}
 const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report",REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
 const KEY="english-grammar-library-progress-v1";
 const NAMES={pronouns:"כינויי גוף",tobe:"am / is / are",havehas:"have / has",builder:"בניית משפטים"};
-const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גוף",color:"#ff5d8f",wand:"שרביט הוורד",wandIcon:"🪄"},
-{id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are",color:"#ffb703",wand:"שרביט השמש",wandIcon:"🪄"},
-{id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has",color:"#06d6a0",wand:"שרביט היער",wandIcon:"🪄"},
-{id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים",color:"#4cc9f0",wand:"שרביט הספרייה",wandIcon:"🪄"}];
+const STAGES=[{id:"pronouns",icon:"👥",name:"שלב 1",sub:"כינויי גוף · קל",color:"#ff5d8f",wand:"שרביט הוורד",wandIcon:"🪄"},
+{id:"tobe",icon:"✨",name:"שלב 2",sub:"am / is / are · בינוני",color:"#ffb703",wand:"שרביט השמש",wandIcon:"🪄"},
+{id:"havehas",icon:"🎒",name:"שלב 3",sub:"have / has · מאתגר",color:"#06d6a0",wand:"שרביט היער",wandIcon:"🪄"},
+{id:"builder",icon:"📚",name:"שלב 4",sub:"בונים משפטים · קשה",color:"#4cc9f0",wand:"שרביט הספרייה",wandIcon:"🪄"}];
 let progress={points:0,experts:0,completed:0,streak:0,history:{},unlocked:1,done:{},badges:{},muted:false};
 try{Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
@@ -122,7 +122,7 @@ He:["Percy Jackson","Harry Styles","Assi Azar","Harry Potter","Drake","Dvir"],
 She:["the English teacher","Noa Kirel","Dana","Cinderella","Linoy Ashram","Shir"],
 It:["the jellyfish","the chair","the horse","the lamp","the ticket"]};
 const PRON_HE={I:"אני",You:"אתה / אתם",We:"אנחנו",They:"הם",He:"הוא",She:"היא",It:"זה (חפץ או חיה)"};
-function qPronoun(){const ans=rnd(Object.keys(PRONOUN_GROUPS));const who=rnd(PRONOUN_GROUPS[ans]);
+function qPronoun(tier){const pool=tier===0?["He","She","It"]:tier===1?["They","We","He","She"]:Object.keys(PRONOUN_GROUPS);const ans=rnd(pool);const who=rnd(PRONOUN_GROUPS[ans]);
  const opts=shuffle([ans,...shuffle(Object.keys(PRONOUN_GROUPS).filter(x=>x!==ans)).slice(0,3)]);
  return{skill:"pronouns",kind:"choice",instruction:"איזה כינוי גוף מחליף את השמות?",
  prompt:who+"  →  ___",options:opts,answer:ans,
@@ -130,7 +130,7 @@ function qPronoun(){const ans=rnd(Object.keys(PRONOUN_GROUPS));const who=rnd(PRO
 const TOBE_SUBJ=[["I","am"],["You","are"],["We","are"],["They","are"],["He","is"],["She","is"],["It","is"],
 ["Dana","is"],["Tom and Ben","are"],["My dog","is"],["The students","are"],["My sister","is"]];
 const TOBE_COMP=["happy","at school","my friend","in the garden","very tall","hungry","ready","at home","a good student","funny"];
-function qToBe(){const[subj,verb]=rnd(TOBE_SUBJ);const comp=rnd(TOBE_COMP);const form=rnd(["+","-","?"]);
+function qToBe(tier){const pool=tier===0?TOBE_SUBJ.slice(0,7):TOBE_SUBJ;const[subj,verb]=rnd(pool);const comp=rnd(TOBE_COMP);const form=tier===0?"+":tier===1?rnd(["+","+","-"]):rnd(["-","?","?"]);
  if(form==="+")return{skill:"tobe",kind:"choice",instruction:"בחר את המילה הנכונה",
   prompt:subj+" ___ "+comp+".",options:shuffle(["am","is","are"]),answer:verb,
   exp:"עם "+subj+" אומרים "+verb+"."};
@@ -140,12 +140,12 @@ function qToBe(){const[subj,verb]=rnd(TOBE_SUBJ);const comp=rnd(TOBE_COMP);const
   exp:"בשלילה: "+subj+" "+neg+" "+comp+"."}};
  const cap=verb[0].toUpperCase()+verb.slice(1);
  return{skill:"tobe",kind:"choice",instruction:"בחר את מילת השאלה הנכונה",
-  prompt:"___ "+subj.toLowerCase()+" "+comp+"?",options:shuffle(["Am","Is","Are"]),answer:cap,
-  exp:"בשאלה הופכים את הסדר: "+cap+" "+subj.toLowerCase()+" "+comp+"?"}}
+  prompt:"___ "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?",options:shuffle(["Am","Is","Are"]),answer:cap,
+  exp:"בשאלה הופכים את הסדר: "+cap+" "+(subj==="I"?"I":subj.toLowerCase())+" "+comp+"?"}}
 const HAVE_SUBJ=[["I","have"],["You","have"],["We","have"],["They","have"],["He","has"],["She","has"],
 ["Dana","has"],["Tom and Ben","have"],["My sister","has"],["The students","have"]];
 const HAVE_OBJ=["a red ball","a new bike","two pencils","a small dog","an English book","a blue hat","three apples","a big bag"];
-function qHave(){const[subj,verb]=rnd(HAVE_SUBJ);const obj=rnd(HAVE_OBJ);const form=rnd(["+","-","?"]);
+function qHave(tier){const[subj,verb]=rnd(HAVE_SUBJ);const obj=rnd(HAVE_OBJ);const form=tier===0?"+":tier===1?rnd(["+","-"]):rnd(["-","?","?"]);
  const third=verb==="has";
  if(form==="+")return{skill:"havehas",kind:"choice",instruction:"בחר have או has",
   prompt:subj+" ___ "+obj+".",options:shuffle(["have","has"]),answer:verb,
@@ -156,23 +156,24 @@ function qHave(){const[subj,verb]=rnd(HAVE_SUBJ);const obj=rnd(HAVE_OBJ);const f
   exp:"בשלילה: "+subj+" "+neg+" "+obj+". שים לב: אחרי does תמיד have."}};
  const q=third?"Does":"Do";
  return{skill:"havehas",kind:"choice",instruction:"בחר את מילת השאלה הנכונה",
-  prompt:"___ "+subj.toLowerCase()+" have "+obj+"?",options:shuffle(["Do","Does"]),answer:q,
-  exp:"בשאלה: "+q+" "+subj.toLowerCase()+" have "+obj+"? אחרי does תמיד have."}}
+  prompt:"___ "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"?",options:shuffle(["Do","Does"]),answer:q,
+  exp:"בשאלה: "+q+" "+(subj==="I"?"I":subj.toLowerCase())+" have "+obj+"? אחרי does תמיד have."}}
 const BUILD=[["🐶","She has a small dog"],["🐱","He has a black cat"],["📚","We have two English books"],
 ["⚽","They have a red ball"],["🚲","I have a new bike"],["🍎","She has three apples"],
 ["✏️","He has a blue pencil"],["🎩","It is a funny hat"],["🏫","We are at school"],
 ["😊","She is very happy"],["🌳","They are in the garden"],["🐴","It is a tall horse"],
 ["🎒","You have a big bag"],["👧","Dana is my friend"],["👦","Ben is a good student"],
-["🏠","We are at home"],["🍌","He has two bananas"],["🚗","They have a fast car"]];
-function qBuild(){const[vis,sent]=rnd(BUILD);const words=sent.split(" ");
+["🏠","We are at home"],["🍌","He has two bananas"],["🚗","They have a fast car"],["🐶","My sister has a small white dog"],["📚","The students have new English books today"],["🌳","Tom and Ben are in the big garden"],["🎒","She does not have a blue bag"],["🏫","Are you ready for school today"]];
+function qBuild(tier){const pool=BUILD.filter(b=>{const n=b[1].split(" ").length;return tier===0?n<=4:tier===1?n===5:n>=5});const[vis,sent]=rnd(pool);const words=sent.split(" ");
  return{skill:"builder",kind:"build",instruction:"בנה משפט תקין לפי התמונה, בלחיצה על המילים בסדר הנכון",
  prompt:"",visual:vis,options:shuffle(words),answer:sent,
  exp:"המשפט הנכון: "+sent+"."}}
 const GEN={pronouns:qPronoun,tobe:qToBe,havehas:qHave,builder:qBuild};
-function makeQuestions(skill,n){const out=[],seen=new Set();let guard=0;
- while(out.length<n&&guard++<3000){const q=GEN[skill]();const k=q.prompt+"|"+q.answer;
+function makeQuestions(skill,n,exam){const out=[],seen=new Set();let guard=0;
+ while(out.length<n&&guard++<3000){const i=out.length;const tier=exam?(i<1?1:2):(i<2?0:i<5?1:2);
+  const q=GEN[skill](tier);const k=q.prompt+"|"+q.answer;
   if(seen.has(k))continue;seen.add(k);out.push(q)}return out}
-function makeExam(){const all=[];for(const s of["pronouns","tobe","havehas","builder"])all.push(...makeQuestions(s,5));
+function makeExam(){const all=[];for(const s of["pronouns","tobe","havehas","builder"])all.push(...makeQuestions(s,5,true));
  return shuffle(all)}
 //GEN-END
 let round=null,timerInt=null,audioCtx=null;
