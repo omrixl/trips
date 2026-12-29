@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>אוצר המילים של עברי</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#1b1040,#3b1163 45%,#6a1b6e);color:#fff8ec;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.hidden{display:none!important}
+h1{font-size:2.2rem;text-align:center;margin:14px 0 4px;text-shadow:0 3px 12px #0008}
+.sub{text-align:center;font-size:1.25rem;color:#ffe9b8;margin-bottom:14px}
+.card{background:linear-gradient(165deg,#fff6e3,#ffe8c2);color:#33204d;border-radius:22px;padding:20px 18px;box-shadow:0 12px 30px #0007;margin-bottom:16px}
+.bigbtn{display:block;width:100%;border:0;border-radius:18px;padding:18px;font-size:1.5rem;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(90deg,#ff5d8f,#ff9e00);box-shadow:0 6px 0 #b13a63;margin:10px 0}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #b13a63}
+.stage{display:flex;align-items:center;gap:14px;width:100%;text-align:right;border:0;border-radius:20px;padding:16px;margin:10px 0;cursor:pointer;color:#2b1a45;font-size:1.25rem;font-weight:700;box-shadow:0 6px 16px #0006}
+.stage:disabled{opacity:.45;cursor:default}
+.stage .ic{font-size:2.4rem}
+.stage small{display:block;font-size:1.05rem;font-weight:600;opacity:.85}
+.shelf{display:flex;justify-content:space-around;font-size:2.6rem;background:#ffffff22;border-radius:18px;padding:12px;margin-bottom:14px}
+.shelf span{opacity:.3;filter:grayscale(1)}
+.shelf span.got{opacity:1;filter:none}
+.hud{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:800;margin:8px 2px}
+.bar{height:16px;background:#ffffff33;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#06d6a0,#ffd166,#ff5d8f);transition:width .4s}
+.q{font-size:1.45rem;font-weight:800;text-align:center;margin:8px 0 14px;line-height:1.45}
+.en{direction:ltr;unicode-bidi:isolate;font-family:Georgia,serif}
+.pic{font-size:5rem;text-align:center;margin:6px 0}
+.opts{display:grid;gap:12px}
+.opt{border:4px solid #e5d5f5;background:#fff;border-radius:18px;padding:16px;font-size:1.6rem;font-weight:800;color:#33204d;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.right{background:#c9f7dd;border-color:#06d6a0}
+.opt.wrong{background:#ffd6d6;border-color:#ef476f;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.listen{display:block;margin:6px auto 14px;border:0;border-radius:99px;padding:18px 30px;font-size:1.7rem;font-weight:800;background:linear-gradient(90deg,#4cc9f0,#4361ee);color:#fff;cursor:pointer;box-shadow:0 6px 0 #2b3a9e}
+input[type=text]{width:100%;font-size:2rem;text-align:center;padding:14px;border-radius:16px;border:4px solid #cdb4f0;direction:ltr;font-family:Georgia,serif;color:#33204d}
+input.he{direction:rtl;font-family:inherit;font-size:1.7rem}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0;direction:ltr}
+.tile{width:58px;height:64px;font-size:2rem;font-weight:800;border:0;border-radius:14px;background:linear-gradient(160deg,#ffd166,#ff9e00);color:#4a2b00;cursor:pointer;box-shadow:0 5px 0 #b36b00}
+.tile.used{opacity:.25}
+.built{min-height:64px;border:4px dashed #cdb4f0;border-radius:16px;display:flex;gap:8px;justify-content:center;align-items:center;font-size:2.2rem;font-weight:800;direction:ltr;padding:8px;letter-spacing:2px}
+.feedback{font-size:1.35rem;font-weight:700;text-align:center;margin:14px 0;line-height:1.5;min-height:2em}
+.spark{position:fixed;pointer-events:none;font-size:1.8rem;animation:fly 1s forwards;z-index:9}
+@keyframes fly{to{transform:translateY(-140px) rotate(40deg);opacity:0}}
+.rank{text-align:center;font-size:1.3rem;font-weight:800;color:#ffe9b8}
+.progressbar{height:14px;background:#ffffff33;border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff5d8f)}
+.mute{position:fixed;top:12px;left:12px;border:0;border-radius:99px;width:52px;height:52px;font-size:1.5rem;background:#ffffff33;color:#fff;cursor:pointer;z-index:5}
+.score{font-size:3rem;font-weight:900;text-align:center;direction:ltr}
+.review{font-size:1.3rem;line-height:1.8}
+</style>
+</head>
+<body>
+<button class="mute" id="muteBtn" aria-label="צליל">🔊</button>
+<div class="wrap">
+<section id="home">
+<h1>✨ אוצר המילים של עברי ✨</h1>
+<div class="sub">שלום, עברי! זה המסע שלך.<br>שומעים, כותבים ואוספים פרסים קסומים 🪄</div>
+<div class="shelf" id="shelf"></div>
+<div class="rank" id="rankLine"></div>
+<div class="progressbar"><i id="rankBar"></i></div>
+<div id="stages"></div>
+<button class="bigbtn" id="finalBtn">🏰 אתגר הקוסם הגדול</button>
+<div class="sub" id="journey"></div>
+</section>
+<section id="play" class="hidden">
+<div class="hud"><span id="hearts"></span><span id="timer">⏱️ 0:00</span><span id="pts"></span></div>
+<div class="bar"><i id="qbar"></i></div>
+<div class="card">
+<div class="q" id="qtext"></div>
+<div id="qbody"></div>
+<div class="feedback" id="feedback"></div>
+<button class="bigbtn hidden" id="nextBtn">הבא, עברי ➡️</button>
+</div>
+</section>
+<section id="summary" class="hidden">
+<div class="card">
+<div class="q" id="sumTitle"></div>
+<div class="pic" id="sumPic"></div>
+<div class="score" id="scoreLine"></div>
+<div class="feedback" id="sumRank"></div>
+<div class="review" id="review"></div>
+<button class="bigbtn" id="againBtn">עוד סיבוב, עברי 🔁</button>
+<button class="bigbtn" id="homeBtn">חזרה למפה 🗺️</button>
+<div class="feedback">סיכום נשלח לאבא אוטומטית 💌</div>
+</div>
+</section>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const REPORT_URL="https://kniyot-bot-7k3q.lovable.app/api/public/study-report",REPORT_SECRET="ObLolh2Fkm67Gl5cfRXlG0hoIG6fiIuj";
+const KEY="english-spelling-treasure-v1";
+//GEN-START
+const WORDS=[
+{w:"big",he:"גדול",pic:"🐘",opp:"small"},{w:"small",he:"קטן",pic:"🐜",opp:"big"},
+{w:"new",he:"חדש",pic:"✨",opp:"old"},{w:"old",he:"ישן",alt:["זקן"],pic:"🏚️",opp:"new"},
+{w:"young",he:"צעיר",pic:"👶",opp:"old"},{w:"long",he:"ארוך",pic:"🐍",opp:"short"},
+{w:"short",he:"קצר",pic:"✏️",opp:"long"},{w:"tall",he:"גבוה",pic:"🦒",opp:"short"},
+{w:"happy",he:"שמח",pic:"😊",opp:"sad"},{w:"sad",he:"עצוב",pic:"😢",opp:"happy"},
+{w:"angry",he:"כועס",pic:"😠",opp:"happy"},{w:"funny",he:"מצחיק",pic:"🤣",opp:"sad"},
+{w:"cute",he:"חמוד",pic:"🐰",opp:"angry"},{w:"nice",he:"נחמד",pic:"🌸",opp:"angry"},
+{w:"good",he:"טוב",pic:"👍",opp:"bad"},{w:"strong",he:"חזק",pic:"💪",opp:"weak"},
+{w:"fast",he:"מהיר",pic:"🐆",opp:"slow"},{w:"slow",he:"איטי",pic:"🐢",opp:"fast"},
+{w:"hard",he:"קשה",pic:"🪨",opp:"easy"},{w:"easy",he:"קל",pic:"🪶",opp:"hard"}];
+const byWord=w=>WORDS.find(x=>x.w===w);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function others(word,n){return shuffle(WORDS.filter(x=>x.w!==word)).slice(0,n)}
+function misspell(w){
+ const ops=[];
+ if(w.length>3)ops.push(w.slice(0,-2)+w[w.length-1]+w[w.length-2]);
+ ops.push(w.replace(/([aeiou])/,m=>({a:"e",e:"a",i:"e",o:"u",u:"o"}[m])));
+ ops.push(w+w[w.length-1]);
+ ops.push(w.slice(0,-1));
+ const c=ops.filter(x=>x!==w&&x.length>1);
+ return rnd(c.length?c:[w+"e"]);
+}
+// Question generators. Each returns {method,word,prompt,explain,...}
+function qListenType(word){return{method:"listen",word,prompt:"עברי, הקשב למילה וכתוב אותה באנגלית 🎧",
+ explain:`המילה היא <span class="en">${word}</span> — ${byWord(word).he}`}}
+function qListenFull(word){return{method:"listenFull",word,prompt:"עברי, הקשב, כתוב את המילה באנגלית וגם את התרגום בעברית 🎧",
+ explain:`<span class="en">${word}</span> = ${byWord(word).he}`}}
+function qTiles(word){let letters=shuffle(word.split(""));
+ if(letters.join("")===word&&word.length>2)letters=shuffle(letters);
+ return{method:"tiles",word,letters,prompt:`עברי, סדר את האותיות למילה שפירושה ״${byWord(word).he}״ 🧩`,
+ explain:`<span class="en">${word}</span> = ${byWord(word).he}`}}
+function qPic(word){const opts=shuffle([word,...others(word,3).map(x=>x.w)]);
+ return{method:"pic",word,opts,prompt:`עברי, איזו מילה מתאימה לתמונה? ${byWord(word).pic}`,
+ explain:`התמונה היא ${byWord(word).he} — <span class="en">${word}</span>`}}
+function qTranslate(word){const opts=shuffle([byWord(word).he,...others(word,3).map(x=>x.he)]);
+ return{method:"translate",word,opts,prompt:`עברי, מה הפירוש של <span class="en">${word}</span>?`,
+ explain:`<span class="en">${word}</span> = ${byWord(word).he}`}}
+function qOpp(word){const o=byWord(word).opp;const pool=WORDS.map(x=>x.w).concat(["bad","weak"]);
+ const opts=shuffle([o,...shuffle(pool.filter(x=>x!==o&&x!==word)).slice(0,3)]);
+ return{method:"opp",word,opts,prompt:`עברי, מה ההפך של <span class="en">${word}</span>? 🔄`,
+ explain:`ההפך של <span class="en">${word}</span> הוא <span class="en">${o}</span>`}}
+function qTrueFalse(word){const right=Math.random()<0.5;const shown=right?word:misspell(word);
+ return{method:"tf",word,shown,ans:right,prompt:`עברי, האם האיות נכון? <span class="en">${shown}</span> = ${byWord(word).he}`,
+ explain:right?`נכון! כותבים <span class="en">${word}</span>`:`לא בדיוק. כותבים <span class="en">${word}</span>, לא <span class="en">${shown}</span>`}}
+function qMatch(word){const group=shuffle([word,...others(word,2).map(x=>x.w)]);
+ return{method:"match",word,group,prompt:"עברי, חבר כל מילה לתרגום שלה 👆",
+ explain:group.map(w=>`<span class="en">${w}</span> = ${byWord(w).he}`).join(" · ")}}
+const STAGE_DEFS=[
+{id:"s1",icon:"🌱",name:"שלב 1",sub:"מילים ראשונות · קל",color:"#ffd6e8",prize:"מפת הקונדסאים",prizeIcon:"🗺️",
+ words:["big","small","happy","sad","good","fast","slow","new"],
+ methods:["pic","translate","tiles","tf"]},
+{id:"s2",icon:"🎧",name:"שלב 2",sub:"שומעים וכותבים · בינוני",color:"#ffe9b8",prize:"שרביט מנוצת עוף החול",prizeIcon:"🪄",
+ words:["old","young","long","short","tall","cute","nice","easy"],
+ methods:["listen","pic","opp","tiles"]},
+{id:"s3",icon:"🔥",name:"שלב 3",sub:"איות מדויק · מאתגר",color:"#c9f7dd",prize:"גלימת ההיעלמות",prizeIcon:"🧥",
+ words:["angry","funny","strong","hard","big","happy","long","fast"],
+ methods:["listen","tf","match","opp"]},
+{id:"s4",icon:"🏆",name:"שלב 4",sub:"כמו קוסם אמיתי · קשה",color:"#cdeffd",prize:"קרפדת שוקולד",prizeIcon:"🐸",
+ words:WORDS.map(x=>x.w),
+ methods:["listenFull","listen","tiles","match"]}];
+const GEN={listen:qListenType,listenFull:qListenFull,tiles:qTiles,pic:qPic,translate:qTranslate,opp:qOpp,tf:qTrueFalse,match:qMatch};
+function buildStage(si){
+ const def=STAGE_DEFS[si];const qs=[];const used=new Set();
+ const tiers=[0,0,1,1,1,2,2,2];
+ tiers.forEach((tier,i)=>{
+  const method=def.methods[i%def.methods.length];
+  let word,tries=0;
+  do{word=rnd(def.words);tries++}while(used.has(method+":"+word)&&tries<40);
+  used.add(method+":"+word);
+  qs.push(GEN[method](word));
+ });
+ return qs;
+}
+function buildFinal(){
+ const methods=["listenFull","listen","tiles","pic","translate","opp","tf","match"];
+ const words=shuffle(WORDS.map(x=>x.w));const qs=[];
+ for(let i=0;i<20;i++)qs.push(GEN[methods[i%methods.length]](words[i]));
+ return qs;
+}
+//GEN-END
+let progress={points:0,experts:0,completed:0,bestStreak:0,unlocked:1,done:{},muted:false,history:{}};
+try{Object.assign(progress,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress))}catch(e){}}
+function rankName(n){return n>=10?"פרופסור 🎓":n>=5?"אלוף 🏆":n>=3?"אביר ההיכל ⚔️":n>=1?"שוליית הקוסם 🪄":"מתלמד 📖"}
+// sound
+let AC=null;
+function tone(f,t=0.18,type="sine",delay=0){if(progress.muted)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(.18,AC.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+delay+t);
+ o.connect(g).connect(AC.destination);o.start(AC.currentTime+delay);o.stop(AC.currentTime+delay+t)}catch(e){}}
+const sndRight=()=>{tone(880);tone(1320,.25,"sine",.12)};
+const sndWrong=()=>tone(196,.3,"triangle");
+const sndWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,"sine",i*.15));
+function speak(word){try{const u=new SpeechSynthesisUtterance(word);u.lang="en-US";u.rate=.85;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("en"));if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const PRAISE=["כל הכבוד, עברי! 🎉","איזה קוסם אתה, עברי! 🪄","מדויק, עברי! ⭐","הקסם שלך מתחזק, עברי! 🔥"];
+let round=null,timerInt=null;
+function renderHome(){
+ $("shelf").innerHTML=STAGE_DEFS.map(s=>`<span class="${progress.done[s.id]?"got":""}" title="${s.prize}">${s.prizeIcon}</span>`).join("");
+ const got=STAGE_DEFS.filter(s=>progress.done[s.id]).length;
+ $("journey").textContent=`המסע של עברי: ${got} מתוך 4 פרסים קסומים כבר אצלך`;
+ $("rankLine").textContent=`המעמד שלך, עברי: ${rankName(progress.experts)} · ${progress.points} נקודות`;
+ const next=progress.experts>=10?10:progress.experts>=5?10:5;
+ $("rankBar").style.width=Math.min(100,progress.experts/next*100)+"%";
+ $("stages").innerHTML="";
+ STAGE_DEFS.forEach((s,i)=>{
+  const b=document.createElement("button");b.className="stage";b.style.background=s.color;
+  b.disabled=i>=progress.unlocked;
+  b.innerHTML=`<span class="ic">${i>=progress.unlocked?"🔒":s.icon}</span><span>${s.name} — ${s.prize}<small>${s.sub}${progress.done[s.id]?" · כבר זכית! ✅":""}</small></span>`;
+  b.onclick=()=>startRound("stage",i);
+  $("stages").appendChild(b);
+ });
+ $("muteBtn").textContent=progress.muted?"🔇":"🔊";
+}
+$("muteBtn").onclick=()=>{progress.muted=!progress.muted;save();renderHome()};
+$("finalBtn").onclick=()=>startRound("final",-1);
+function startRound(mode,si){
+ round={mode,stage:si,qs:mode==="final"?buildFinal():buildStage(si),idx:0,hearts:mode==="final"?5:3,
+  points:0,streak:0,bestStreak:0,started:new Date(),records:{},total:mode==="final"?20:8,answered:false};
+ $("home").classList.add("hidden");$("summary").classList.add("hidden");$("play").classList.remove("hidden");
+ clearInterval(timerInt);
+ timerInt=setInterval(()=>{const s=Math.floor((Date.now()-round.started)/1000);
+  $("timer").textContent=`⏱️ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`},500);
+ showQ();
+}
+function rec(word){return round.records[word]=round.records[word]||{item:word,attempts:0,misses:0,first:null}}
+function hud(){
+ $("hearts").textContent="❤️".repeat(Math.max(0,round.hearts))||"💔";
+ $("pts").textContent=`⭐ ${round.points} · 🔥 ${round.streak}`;
+ $("qbar").style.width=(round.idx/round.qs.length*100)+"%";
+}
+function sparks(){for(let i=0;i<10;i++){const s=document.createElement("div");s.className="spark";
+ s.textContent=rnd(["✨","⭐","🌟","💫"]);s.style.left=(20+Math.random()*60)+"vw";s.style.top=(40+Math.random()*30)+"vh";
+ document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function answer(ok,q,explainHtml){
+ if(round.answered)return;round.answered=true;
+ const r=rec(q.word);r.attempts++;if(r.first===null)r.first=ok;
+ if(ok){round.streak++;round.bestStreak=Math.max(round.bestStreak,round.streak);
+  round.points+=10*Math.min(3,1+Math.floor(round.streak/3));sndRight();sparks();
+  $("feedback").innerHTML=rnd(PRAISE)+"<br>"+explainHtml;
+ }else{r.misses++;round.streak=0;round.hearts--;sndWrong();
+  $("feedback").innerHTML="לא נורא, עברי. ככה לומדים קסמים 💪<br>"+explainHtml;
+  // missed question returns later
+  if(round.hearts>0)round.qs.splice(Math.min(round.qs.length,round.idx+3),0,q);
+ }
+ hud();
+ $("nextBtn").classList.remove("hidden");
+ $("nextBtn").textContent=round.hearts<=0?"לסיכום, עברי 💔":round.idx+1>=round.qs.length?"לסיכום, עברי 🏁":"הבא, עברי ➡️";
+}
+$("nextBtn").onclick=()=>{round.idx++;
+ if(round.hearts<=0||round.idx>=round.qs.length)finish();else showQ()};
+function listenBtn(word){
+ const b=document.createElement("button");b.className="listen";b.textContent="🔊 הקשב, עברי";
+ b.onclick=()=>speak(word);setTimeout(()=>speak(word),350);return b;
+}
+function showQ(){
+ round.answered=false;hud();
+ const q=round.qs[round.idx];
+ $("qtext").innerHTML=q.prompt;$("feedback").innerHTML="";$("nextBtn").classList.add("hidden");
+ const body=$("qbody");body.innerHTML="";
+ if(q.method==="listen"||q.method==="listenFull"){
+  body.appendChild(listenBtn(q.word));
+  const inp=document.createElement("input");inp.type="text";inp.placeholder="type here";
+  inp.autocomplete="off";inp.autocapitalize="off";body.appendChild(inp);
+  let inpHe=null;
+  if(q.method==="listenFull"){inpHe=document.createElement("input");inpHe.type="text";
+   inpHe.className="he";inpHe.placeholder="התרגום בעברית";inpHe.style.marginTop="12px";body.appendChild(inpHe)}
+  const chk=document.createElement("button");chk.className="bigbtn";chk.textContent="בדוק, עברי ✅";
+  chk.onclick=()=>{const typed=inp.value.trim().toLowerCase();
+   let ok=typed===q.word;let extra="";
+   if(inpHe){const he=inpHe.value.trim();const w=byWord(q.word);
+    const heOk=he===w.he||(w.alt||[]).includes(he);
+    if(ok&&!heOk)extra=`<br>האיות נכון! התרגום: ${w.he}`;
+    ok=ok&&heOk}
+   answer(ok,q,q.explain+extra)};
+  body.appendChild(chk);setTimeout(()=>inp.focus(),100);
+ }
+ else if(q.method==="tiles"){
+  const built=document.createElement("div");built.className="built";body.appendChild(built);
+  const tiles=document.createElement("div");tiles.className="tiles";body.appendChild(tiles);
+  let cur="";
+  q.letters.forEach(ch=>{const t=document.createElement("button");t.className="tile";t.textContent=ch;
+   t.onclick=()=>{if(t.classList.contains("used"))return;t.classList.add("used");cur+=ch;built.textContent=cur;
+    tone(660,.1);
+    if(cur.length===q.word.length)answer(cur===q.word,q,q.explain)};
+   tiles.appendChild(t)});
+  const clear=document.createElement("button");clear.className="bigbtn";clear.textContent="נקה והתחל שוב 🔄";
+  clear.onclick=()=>{if(!round.answered)showQ()};body.appendChild(clear);
+ }
+ else if(q.method==="match"){
+  const left=shuffle(q.group),right=shuffle(q.group.map(w=>byWord(w).he));
+  let sel=null,done=0,missed=false;
+  const grid=document.createElement("div");grid.className="opts";
+  grid.style.gridTemplateColumns="1fr 1fr";body.appendChild(grid);
+  const mk=(label,val,side)=>{const b=document.createElement("button");b.className="opt";
+   if(side==="en")b.classList.add("en");b.textContent=label;b.dataset.val=val;b.dataset.side=side;
+   b.onclick=()=>{if(b.disabled)return;
+    if(!sel){sel=b;b.style.borderColor="#ff9e00";return}
+    if(sel===b){sel=null;b.style.borderColor="";return}
+    if(sel.dataset.side===side){sel.style.borderColor="";sel=b;b.style.borderColor="#ff9e00";return}
+    const enBtn=side==="en"?b:sel,heBtn=side==="en"?sel:b;
+    if(byWord(enBtn.dataset.val).he===heBtn.dataset.val){
+     enBtn.classList.add("right");heBtn.classList.add("right");
+     enBtn.disabled=heBtn.disabled=true;sel=null;done++;tone(990,.15);
+     if(done===q.group.length)answer(!missed,q,q.explain);
+    }else{missed=true;enBtn.classList.add("wrong");heBtn.classList.add("wrong");sndWrong();
+     setTimeout(()=>{enBtn.classList.remove("wrong");heBtn.classList.remove("wrong");
+      enBtn.style.borderColor=heBtn.style.borderColor=""},600);sel=null}};
+   return b};
+  left.forEach(w=>grid.appendChild(mk(w,w,"en")));
+  right.forEach(he=>grid.appendChild(mk(he,he,"he")));
+ }
+ else{ // pic, translate, opp, tf
+  if(q.method==="pic"){const p=document.createElement("div");p.className="pic";
+   p.textContent=byWord(q.word).pic;body.appendChild(p)}
+  const opts=document.createElement("div");opts.className="opts";body.appendChild(opts);
+  const choices=q.method==="tf"?[{label:"נכון ✅",val:true},{label:"לא נכון ❌",val:false}]
+   :q.opts.map(o=>({label:o,val:o}));
+  choices.forEach(c=>{const b=document.createElement("button");b.className="opt";
+   if(q.method!=="translate")b.classList.add("en");b.textContent=c.label;
+   b.onclick=()=>{const ok=q.method==="tf"?c.val===q.ans
+     :q.method==="translate"?c.val===byWord(q.word).he
+     :q.method==="opp"?c.val===byWord(q.word).opp
+     :c.val===q.word;
+    b.classList.add(ok?"right":"wrong");
+    [...opts.children].forEach(x=>x.disabled=true);
+    answer(ok,q,q.explain)};
+   opts.appendChild(b)});
+ }
+}
+function finish(){
+ clearInterval(timerInt);
+ const ended=new Date();
+ const items=Object.values(round.records).map(r=>({item:r.item,attempts:r.attempts,misses:r.misses,first_correct:!!r.first}));
+ const sc=items.filter(i=>i.first_correct).length;
+ const failed=round.hearts<=0;
+ const need=round.mode==="final"?14:6;
+ const passed=!failed&&sc>=need;
+ const expert=passed&&sc>=round.total-1;
+ const oldRank=rankName(progress.experts);
+ progress.points+=round.points;
+ progress.bestStreak=Math.max(progress.bestStreak,round.bestStreak);
+ if(passed){progress.completed++;if(expert)progress.experts++;
+  if(round.mode==="stage"){progress.done[STAGE_DEFS[round.stage].id]=1;
+   progress.unlocked=Math.max(progress.unlocked,Math.min(4,round.stage+2))}}
+ for(const it of items){const p=progress.history[it.item]||{attempts:0,misses:0};
+  p.attempts+=it.attempts;p.misses+=it.misses;progress.history[it.item]=p}
+ save();
+ const payload={game_id:"english-spelling-jan",
+  game_title:"אוצר המילים של עברי",
+  started_at:round.started.toISOString(),ended_at:ended.toISOString(),
+  duration_sec:Math.max(0,Math.round((ended-round.started)/1000)),rounds:1,
+  score:sc,max_score:round.total,items,
+  strengths:items.filter(i=>i.misses===0).map(i=>i.item),
+  struggles:items.filter(i=>i.misses>0).map(i=>i.item)};
+ if(new URLSearchParams(location.search).get("test")==="1")payload.test=true;
+ try{fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"application/json","x-report-secret":REPORT_SECRET},
+  body:JSON.stringify(payload),keepalive:true}).catch(()=>{})}catch(e){}
+ if(passed)sndWin();
+ $("play").classList.add("hidden");$("summary").classList.remove("hidden");
+ $("sumTitle").textContent=failed?"לא נורא, עברי 💔":passed?"כל הכבוד, עברי! 🏆":"הסיכום שלך, עברי";
+ $("sumPic").textContent=passed&&round.mode==="stage"?STAGE_DEFS[round.stage].prizeIcon:passed?"🏰":"🌱";
+ $("scoreLine").textContent=sc+" / "+round.total;
+ let bless="";
+ if(passed&&round.mode==="stage")bless=`<br>עברי, ${STAGE_DEFS[round.stage].prize} שלך! 🎁`;
+ if(passed&&round.mode==="final")bless="<br>עברי, ניצחת את אתגר הקוסם הגדול! 🏰";
+ $("sumRank").innerHTML=(expert?"סיבוב מומחה! ":"")+"נקודות: "+round.points+
+  " · המעמד שלך, עברי: "+rankName(progress.experts)+
+  (rankName(progress.experts)!==oldRank?" 🎉 עלית מעמד!":"")+bless;
+ const weak=items.filter(i=>i.misses>0);
+ $("review").innerHTML=weak.length
+  ?"כדאי לחזור על: "+weak.map(i=>`<span class="en">${i.item}</span> = ${byWord(i.item).he}`).join(" · ")
+  :"בלי טעויות בכלל, עברי! 🌟";
+ renderHome();
+}
+$("againBtn").onclick=()=>startRound(round.mode,round.stage);
+$("homeBtn").onclick=()=>{$("summary").classList.add("hidden");$("home").classList.remove("hidden");renderHome()};
+renderHome();
+</script>
+</body>
+</html>
