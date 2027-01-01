@@ -126,7 +126,7 @@ function hotelView() {
   return `<header class="title">${status()}<h1>איפה ישנים</h1><p>${h(D.hotels ? D.hotels.note : '')}</p></header>${frieze()}
     <div class="rail" id="rail">${Hs.map(o => { const v = hv[o.id] || 'hotel', img = T.blob(v === 'room' ? o.roomPhoto : o.photo);
       return `<article class="hotel"><div class="arch">${img ? `<img alt="${esc(v === 'room' ? 'החדר ב-' + o.name : o.name)}" src="${esc(img)}">` : ''}<div class="shade"></div>
-        ${o.pick ? '<span class="chip hot pick">ההמלצה שלי</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.style || '')}</small></div></div>
+        ${o.pick ? '<span class="chip hot pick">ברירת המחדל לתכנון</span>' : ''}<div class="cap"><b>${h(o.name)}</b><small>${h(o.style || '')}</small></div></div>
         <div class="seg" role="group" aria-label="תמונה"><button data-hv="${esc(o.id)}:hotel" aria-pressed="${v === 'hotel'}">המלון</button><button data-hv="${esc(o.id)}:room" aria-pressed="${v === 'room'}">החדר</button></div>
         <div class="stats"><div><b>${h(o.perNight || o.price)}</b><small>${h(o.price)} ל-5 לילות</small></div><div><b>${h(o.room)}</b><small>${h(o.roomType || 'גודל החדר')}</small></div><div><b>${h(o.bath || 'לא כתוב')}</b><small>אמבטיה</small></div></div>
         <div class="facts glass">
