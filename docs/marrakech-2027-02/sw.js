@@ -1,4 +1,4 @@
-const V='67dfddb6c1',FILES=["./", "app.js", "data.enc"];
+const V='37d35b733c',FILES=["./", "app.js", "data.enc"];
 // Caches belong to the whole site, so every name carries this app's own path. Never touch another trip's caches.
 const P='trip:'+new URL(self.registration.scope).pathname+':',APP=P+V,EXT=P+'ext';
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
